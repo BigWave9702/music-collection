@@ -5,8 +5,6 @@
     "moduleResolution": "bundler",
     "noEmit": true
   },
-  "include": [
-    "src"
-  ],
+  "include": ["src"],
   "extends": "../../tsconfig.base.json"
 }

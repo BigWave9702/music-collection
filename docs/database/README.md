@@ -4,12 +4,12 @@ Tài liệu áp dụng cho `Database_Am_Nhac_Anh_Release.sql` và `ERD_Am_Nhac_A
 
 ## Quy định ảnh release
 
-| Cột trong releases | Ý nghĩa | Bắt buộc |
-|---|---|---|
-| front_cover_image_key | Ảnh bìa trước | Không |
-| back_cover_image_key | Ảnh bìa sau | Không |
-| disc_image_key | Ảnh đĩa CD hoặc vinyl | Không |
-| overview_image_key | Ảnh tổng quan tất cả vật phẩm | Không |
+| Cột trong releases    | Ý nghĩa                       | Bắt buộc |
+| --------------------- | ----------------------------- | -------- |
+| front_cover_image_key | Ảnh bìa trước                 | Không    |
+| back_cover_image_key  | Ảnh bìa sau                   | Không    |
+| disc_image_key        | Ảnh đĩa CD hoặc vinyl         | Không    |
+| overview_image_key    | Ảnh tổng quan tất cả vật phẩm | Không    |
 
 Mỗi cột chứa một text key hoặc mã tài nguyên theo storage provider do dự án lựa chọn. NULL biểu thị chưa có ảnh; mỗi loại tối đa một ảnh. Provider và cách xây dựng URL xem ảnh chưa được chọn. Không lưu token hoặc presigned URL có thời hạn như định danh lâu dài. Backend chịu trách nhiệm xác thực upload, loại file, dung lượng, quyền xem và chính sách xóa file; database không tự xử lý các bước đó. Ảnh catalog dùng công khai phải có quyền sử dụng phù hợp.
 
@@ -21,14 +21,14 @@ Mỗi cột chứa một text key hoặc mã tài nguyên theo storage provider 
 
 ## Các nhóm bảng và chức năng
 
-| Nhóm | Bảng |
-|---|---|
-| Tài khoản và phân quyền | users, auth_identities, auth_tokens, roles, user_roles, applications, addresses |
-| Nghệ sĩ và âm nhạc | artists, artist_managers, master_releases, master_artists, releases, release_tracks, release_artists, labels, release_labels |
-| Danh mục và sưu tầm | merchandise, catalog_items, collection_items, wishlist_items, release_ratings |
-| Cửa hàng và sản phẩm | stores, products, product_variants, product_images, cart_items |
-| Đơn hàng | orders, store_orders, order_items, payments, product_reviews |
-| Tương tác | notifications, reports |
+| Nhóm                    | Bảng                                                                                                                         |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Tài khoản và phân quyền | users, auth_identities, auth_tokens, roles, user_roles, applications, addresses                                              |
+| Nghệ sĩ và âm nhạc      | artists, artist_managers, master_releases, master_artists, releases, release_tracks, release_artists, labels, release_labels |
+| Danh mục và sưu tầm     | merchandise, catalog_items, collection_items, wishlist_items, release_ratings                                                |
+| Cửa hàng và sản phẩm    | stores, products, product_variants, product_images, cart_items                                                               |
+| Đơn hàng                | orders, store_orders, order_items, payments, product_reviews                                                                 |
+| Tương tác               | notifications, reports                                                                                                       |
 
 Một master có nhiều release; release có danh sách bài riêng. Một catalog_item đại diện chính xác một release hoặc merchandise. Collection/wishlist và product có thể không tham chiếu catalog_item để hỗ trợ mục tự nhập. Tin bán thuộc cửa hàng; product_variants lưu giá và tồn. Đơn cha có nhiều đơn con theo cửa hàng. Xác thực email/Google và xét duyệt artist/seller phải được backend thực hiện; tự có bảng không có nghĩa chức năng đã hoạt động.
 
