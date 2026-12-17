@@ -1,0 +1,9 @@
+.git
+**/node_modules
+**/.expo
+**/.turbo
+**/dist
+**/coverage
+**/.env
+**/.env.*
+!**/.env.example
