@@ -1,0 +1,247 @@
+.button {
+  --tone: #03a9f4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 17px;
+  border: 1px solid var(--tone);
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.primary {
+  --tone: #03a9f4;
+}
+.secondary {
+  --tone: #8a64e7;
+}
+.success {
+  --tone: #00c6b3;
+}
+.warning {
+  --tone: #ffb800;
+}
+.info {
+  --tone: #39bde4;
+}
+.error {
+  --tone: #fa5c96;
+}
+.solid {
+  background: var(--tone);
+  color: #fff;
+}
+.outline {
+  background: transparent;
+  color: var(--tone);
+}
+.ghost {
+  background: transparent;
+  color: var(--tone);
+  border-color: transparent;
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.button:focus-visible,
+.input:focus-visible,
+.choice input:focus-visible,
+.switch input:focus-visible {
+  outline: 2px solid #03a9f4;
+  outline-offset: 2px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--tone);
+  border-radius: 99px;
+  background: var(--tone);
+  color: #fff;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.badgeOutline {
+  background: transparent;
+  color: var(--tone);
+}
+.card {
+  padding: 24px;
+  background: var(--ui-surface, #182436);
+  border-radius: 13px;
+  color: var(--ui-text, #e9eef5);
+}
+.cardTitle {
+  font-size: 17px;
+  margin: 0 0 24px;
+}
+.input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 10px 14px;
+  color: var(--ui-text, #e9eef5);
+  background: var(--ui-surface, #182436);
+  border: 1px solid var(--ui-border, #425166);
+  border-radius: 6px;
+  font: inherit;
+}
+.input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.input[aria-invalid='true'] {
+  border-color: #fa5c96;
+}
+.textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+.select {
+  cursor: pointer;
+}
+.field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.field label {
+  color: var(--ui-text, #e9eef5);
+  font-size: 13px;
+  font-weight: 600;
+}
+.errorText {
+  color: var(--ui-error, #ff94ad);
+  font-size: 12px;
+}
+.hint {
+  color: var(--ui-muted, #9baabe);
+  font-size: 12px;
+}
+.choice,
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ui-text, #e9eef5);
+  cursor: pointer;
+}
+.choice input {
+  appearance: auto;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  accent-color: #03a9f4;
+}
+.switch input {
+  appearance: none;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 22px;
+  min-width: 0;
+  border: 0;
+  border-radius: 12px;
+  padding: 2px;
+  margin: 0;
+  background: #425166;
+  cursor: pointer;
+}
+.switch input::before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+  transition: transform 0.2s;
+}
+.switch input:checked {
+  background: #03a9f4;
+}
+.switch input:checked::before {
+  transform: translateX(16px);
+}
+.dataTable {
+  color: var(--ui-text, #e9eef5);
+}
+.search {
+  display: grid;
+  gap: 8px;
+  max-width: 260px;
+  margin-bottom: 20px;
+  font-size: 13px;
+}
+.tableScroll {
+  overflow-x: auto;
+}
+.dataTable table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.dataTable th,
+.dataTable td {
+  padding: 14px;
+  border-bottom: 1px solid var(--ui-divider, #334155);
+  white-space: nowrap;
+}
+.dataTable th {
+  color: var(--ui-muted, #a9b7c9);
+  font-weight: 600;
+}
+.sortButton {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.empty {
+  text-align: center;
+  color: var(--ui-muted, #9baabe);
+}
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 20px;
+  font-size: 13px;
+}
+.pagination select {
+  color: var(--ui-text, #e9eef5);
+  background: var(--ui-surface, #182436);
+  border: 1px solid var(--ui-border, #425166);
+  border-radius: 5px;
+  padding: 5px;
+}
+.pagination .button {
+  min-height: 32px;
+  padding: 4px 10px;
+}
+/* Keep native controls usable inside page-level styles. */
+.choice input[type],
+.switch input[type] {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  margin: 0;
+}
+.switch input[type] {
+  width: 38px;
+  height: 22px;
+  padding: 2px;
+}
+.card h2.cardTitle {
+  margin: 0 0 24px;
+}

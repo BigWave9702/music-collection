@@ -19,8 +19,8 @@ services:
       context: .
       dockerfile: apps/web/Dockerfile
       args:
-        VITE_API_URL: ${VITE_API_URL:-http://localhost:3001/api}
-    ports: ['127.0.0.1:8080:80']
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3001/api}
+    ports: ['127.0.0.1:8080:5173']
   postgres:
     image: postgres:16-alpine
     profiles: [local-db]

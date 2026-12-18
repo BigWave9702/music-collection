@@ -7,4 +7,77 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// Schema tạm rỗng: chuyển ERD 33 bảng thành migration sau khi xác nhận.
+// Phạm vi đầu tiên: tài khoản, đăng ký email và phiên. Không áp dụng schema-reference.sql.
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum IdentityProvider {
+  PASSWORD
+  GOOGLE
+}
+
+model User {
+  id              String         @id @default(uuid()) @db.Uuid
+  email           String         @unique
+  displayName     String         @map("display_name")
+  emailVerifiedAt DateTime       @map("email_verified_at") @db.Timestamptz(3)
+  status          UserStatus     @default(ACTIVE)
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  identities      AuthIdentity[]
+  sessions        AuthSession[]
+  roles           UserRole[]
+
+  @@map("users")
+}
+
+model AuthIdentity {
+  id              String           @id @default(uuid()) @db.Uuid
+  userId          String           @map("user_id") @db.Uuid
+  provider        IdentityProvider
+  providerSubject String?          @map("provider_subject")
+  passwordHash    String?          @map("password_hash")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  user            User             @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, provider])
+  @@unique([provider, providerSubject])
+  @@map("auth_identities")
+}
+
+model Role {
+  code  String     @id
+  users UserRole[]
+
+  @@map("roles")
+}
+
+model UserRole {
+  userId   String @map("user_id") @db.Uuid
+  roleCode String @map("role_code")
+  user     User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  role     Role   @relation(fields: [roleCode], references: [code], onDelete: Restrict)
+
+  @@id([userId, roleCode])
+  @@map("user_roles")
+}
+
+model AuthSession {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  refreshTokenHash String?   @unique @map("refresh_token_hash")
+  deviceLabel      String?   @map("device_label")
+  platform         String?
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSeenAt       DateTime? @map("last_seen_at") @db.Timestamptz(3)
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz(3)
+  user             User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, revokedAt])
+  @@map("auth_sessions")
+}
+

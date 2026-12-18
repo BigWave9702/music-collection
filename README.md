@@ -1,5 +1,13 @@
 # Music Collection Monorepo
 
+## Nền tảng API
+
+API xác thực định dạng cấu hình môi trường khi khởi động: `DATABASE_URL` bắt buộc; `PORT`, `NODE_ENV`, `CORS_ORIGINS` và `REDIS_URL` nếu có phải hợp lệ. Với production, cần đặt rõ `CORS_ORIGINS`; tuyệt đối không đưa credentials vào mã nguồn. Kiểm tra cú pháp không chứng minh dịch vụ đang kết nối.
+
+Swagger tại `http://localhost:3001/api/docs` chỉ bật khi `NODE_ENV` khác `production`. API có security headers, phản hồi lỗi chuẩn hóa không lộ chi tiết ngoại lệ và log HTTP không ghi query string hay body. Giới hạn chung mặc định 120 yêu cầu/phút/IP dùng bộ nhớ tiến trình; điều chỉnh riêng cho đăng nhập, gửi lại email và khôi phục mật khẩu khi triển khai auth. Giới hạn này chưa được chia sẻ giữa nhiều instance và chưa đủ cho môi trường production nhiều replica. Không bật tin tưởng proxy nếu chưa cấu hình chính xác chuỗi proxy tin cậy.
+
+Chạy `pnpm --filter @music/api test` để build và kiểm tra nền tảng API bằng Node test runner. Test dùng URL database giả và không thực hiện truy vấn database. Trước đó chạy `pnpm install` và `pnpm db:generate`. Không ghi nhận test auth là đã có khi chưa xây dựng tính năng.
+
 ## Quy ước và công cụ phát triển
 
 Xem [STRUCTURE.md](STRUCTURE.md) để hiểu cấu trúc, [CLAUDE.md](CLAUDE.md) để biết định hướng cộng tác. Cấu hình ESLint, Prettier, TypeScript và các Git hook được thiết kế cho monorepo này; không sao chép cấu hình Next.js hay nghiệp vụ dự án mẫu.
@@ -14,7 +22,7 @@ Sau khi có Git repository, `pnpm install` chạy script `prepare` để thiết
 
 Cấu hình mới chưa được xác nhận chạy thành công cho tới khi cài được dependencies và kiểm tra lint, typecheck và build. Không sao chép lockfile từ dự án khác; tạo lockfile bằng lần cài thành công rồi đưa vào Git.
 
-Khung dự án độc lập dựa trên cách tổ chức pnpm workspaces/Turborepo của monorepo tham khảo. Gồm Expo (`apps/mobile`), React + Vite (`apps/web`) và NestJS (`apps/api`). Đây là **bộ khung**, chưa có đăng nhập, CRUD album, giỏ hàng, admin hay hệ thống thanh toán.
+Khung dự án độc lập dựa trên cách tổ chức pnpm workspaces/Turborepo của monorepo tham khảo. Gồm Expo (`apps/mobile`), Next.js App Router (`apps/web`) và NestJS (`apps/api`). Đây là **bộ khung**, chưa có đăng nhập, CRUD album, giỏ hàng, admin hay hệ thống thanh toán.
 
 ## Chuẩn bị
 
@@ -51,7 +59,7 @@ Chạy các lệnh dev trong terminal riêng. API `http://localhost:3001/api/hea
 
 Compose cung cấp Redis và Kafka KRaft một broker cho phát triển. NestJS có provider kết nối lazy và một Kafka producer, nhưng chưa có consumer, queue BullMQ, event nghiệp vụ, outbox, cache hay bảo đảm idempotency. Không tự động gửi sự kiện khi đặt hàng. Broker local `localhost:9092` dùng cho API chạy trên máy; nếu API chạy trong cùng mạng Compose cần `kafka:29092`, Redis `redis://redis:6379`. Kafka listener và kết nối cần kiểm tra theo mạng, host và nền tảng triển khai.
 
-Dockerfiles dùng context thư mục gốc: `docker build -f apps/api/Dockerfile -t music-api .` hoặc `docker build -f apps/web/Dockerfile -t music-admin .`. Có thể chạy stack local `docker compose --profile app --profile local-db up --build`; web tại cổng 8080. Các Dockerfile chưa được kiểm thử trong môi trường hiện tại. Khi triển khai cloud hãy cấu hình biến môi trường, port, health/readiness, TLS, secrets và dịch vụ Redis/Kafka bên ngoài; không dùng mật khẩu local trong production. Web có thể triển khai lên Vercel bằng root directory `apps/web` và cấu hình `VITE_API_URL`; Vite chỉ đưa giá trị công khai vào frontend.
+Dockerfiles dùng context thư mục gốc: `docker build -f apps/api/Dockerfile -t music-api .` hoặc `docker build -f apps/web/Dockerfile -t music-admin .`. Có thể chạy stack local `docker compose --profile app --profile local-db up --build`; web tại cổng 8080. Các Dockerfile chưa được kiểm thử trong môi trường hiện tại. Khi triển khai cloud hãy cấu hình biến môi trường, port, health/readiness, TLS, secrets và dịch vụ Redis/Kafka bên ngoài; không dùng mật khẩu local trong production. Web có thể triển khai lên Vercel bằng root directory `apps/web` và cấu hình `NEXT_PUBLIC_API_URL`; Các biến `NEXT_PUBLIC_` được đưa vào mã frontend khi build; không đặt thông tin bí mật trong các biến này.
 
 ## Lệnh kiểm tra
 
