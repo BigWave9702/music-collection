@@ -3,7 +3,7 @@
   --panel: var(--ui-surface);
   --text: var(--ui-text);
   --muted: var(--ui-muted);
-  --blue: #03a9f4;
+  --blue: var(--accent-solid);
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);
@@ -48,7 +48,7 @@
 }
 .railIcon {
   background: var(--ui-raised);
-  color: #03a9f4;
+  color: var(--accent-solid);
   border-radius: 50%;
   width: 48px;
   height: 48px;
@@ -144,7 +144,7 @@
   }
   .topbar nav[aria-label='Breadcrumb'] {
     max-width: 95px;
-    overflow: hidden;
+    overflow: visible;
     white-space: nowrap;
   }
   .topRight {
@@ -184,10 +184,10 @@
 }
 .active {
   background: var(--ui-raised);
-  color: #05a9f4;
+  color: var(--ui-primary);
 }
 .active svg {
-  color: #05a9f4;
+  color: var(--ui-primary);
 }
 .separator {
   border-bottom: 1px solid var(--ui-divider);
@@ -208,7 +208,7 @@
 }
 .sidebar .navItem svg {
   flex: none;
-  transition: color 200ms ease-in-out;
+  transition: color 500ms ease-in-out;
 }
 .sidebar .navItem:hover,
 .sidebar .navItem:focus-visible,
@@ -233,7 +233,7 @@
     .navItem
     svg
     :is(path, line, polyline, polygon, circle, rect, ellipse) {
-    animation: menuIconDraw 800ms ease-out;
+    animation: menuIconDraw 1000ms ease-out;
   }
 }
 @keyframes menuIconDraw {
@@ -277,6 +277,16 @@
   background: none;
   color: var(--ui-muted);
   padding: 6px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.iconButton:hover:not(:disabled) {
+  background: var(--ui-raised);
+  color: var(--ui-primary);
+}
+.iconButton:focus-visible {
+  outline: 2px solid var(--ui-primary);
+  outline-offset: 2px;
 }
 .iconButton:disabled {
   opacity: 0.6;
@@ -306,7 +316,7 @@
   position: absolute;
   right: -7px;
   top: -8px;
-  background: #03a9f4;
+  background: var(--accent-solid);
   font-size: 9px;
   font-style: normal;
   border-radius: 50%;
@@ -350,7 +360,7 @@
 .welcome {
   color: white;
   min-height: 176px;
-  background: #03a9f4;
+  background: var(--accent-solid);
   border-radius: 13px;
   padding: 26px;
   display: flex;
@@ -368,7 +378,7 @@
 }
 .welcomeMetrics {
   display: flex;
-  background: #0098e8;
+  background: color-mix(in srgb, var(--accent-solid) 80%, black);
   border-radius: 40px;
   width: max-content;
   overflow: hidden;
@@ -379,7 +389,7 @@
   text-align: center;
 }
 .welcomeMetrics div + div {
-  border-left: 1px solid #42baf7;
+  border-left: 1px solid color-mix(in srgb, var(--accent-solid) 65%, white);
 }
 .welcomeMetrics strong,
 .welcomeMetrics small {
@@ -532,7 +542,7 @@
 }
 .totals button {
   margin-left: auto;
-  background: #03a9f4;
+  background: var(--accent-solid);
   border: 0;
   border-radius: 24px;
   color: white;
@@ -555,7 +565,7 @@
   border-radius: 50%;
   background: conic-gradient(
     from 270deg,
-    #03a9f4 0 62deg,
+    var(--accent-solid) 0 62deg,
     #8a64e7 62deg 78deg,
     #30283e 78deg 105deg,
     #f5f7fb 105deg 158deg,
@@ -626,7 +636,7 @@
 }
 .bars i {
   flex: 1;
-  background: #0ba7ed;
+  background: var(--accent-solid);
   border-radius: 4px 4px 0 0;
 }
 .bars i:nth-child(even) {
@@ -676,7 +686,7 @@
 .progress i {
   display: block;
   width: 52%;
-  background: #03a9f4;
+  background: var(--accent-solid);
   height: 100%;
   border-radius: 6px;
 }
@@ -761,11 +771,21 @@
   right: 24px;
   display: grid;
   place-items: center;
-  width: 55px;
-  height: 55px;
+  width: 48px;
+  height: 48px;
+  border: 0;
   border-radius: 50%;
-  background: #03a9f4;
+  background: var(--accent-solid);
+  color: #fff;
+  cursor: pointer;
   box-shadow: 0 5px 20px #0004;
+}
+.floating:hover {
+  filter: brightness(0.9);
+}
+.floating:focus-visible {
+  outline: 2px solid var(--ui-primary);
+  outline-offset: 3px;
 }
 @media (max-width: 1250px) {
   .sidebar {
@@ -1045,6 +1065,12 @@
   color: #114d4b;
   font-size: 11px;
   font-weight: 700;
+  overflow: hidden;
+}
+.accountAvatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .accountText {
   min-width: 0;
@@ -1102,7 +1128,8 @@
 .accountMenuLinks {
   padding-top: 7px;
 }
-.accountMenuLinks a {
+.accountMenuLinks a,
+.accountMenuLinks button {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1111,17 +1138,44 @@
   color: var(--ui-text);
   text-decoration: none;
 }
-.accountMenuLinks a svg {
+.accountMenuLinks button {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.accountMenuLinks button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.accountLogout {
+  border-top: 1px solid var(--ui-divider);
+  margin-top: 7px;
+  padding-top: 7px;
+}
+.accountLogout p {
+  margin: 6px 8px;
+  color: var(--ui-error);
+  font-size: 13px;
+}
+.accountMenuLinks a svg,
+.accountMenuLinks button svg {
   flex: none;
   color: var(--ui-muted);
 }
 .accountMenuLinks a:hover,
-.accountMenuLinks a:focus-visible {
+.accountMenuLinks a:focus-visible,
+.accountMenuLinks button:hover,
+.accountMenuLinks button:focus-visible {
   color: var(--ui-primary);
   background: var(--ui-raised);
 }
 .accountMenuLinks a:hover svg,
-.accountMenuLinks a:focus-visible svg {
+.accountMenuLinks a:focus-visible svg,
+.accountMenuLinks button:hover svg,
+.accountMenuLinks button:focus-visible svg {
   color: var(--ui-primary);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1165,4 +1219,33 @@
   .accountFooter {
     transition: none;
   }
+}
+
+.railButton,
+.sidebar .navItem svg {
+  color: var(--sidebar-icon-color);
+}
+.railButton:hover,
+.railButton:focus-visible,
+.railActive,
+.sidebar .navItem:hover svg,
+.sidebar .navItem:focus-visible svg,
+.sidebar [draggable='true']:hover .navItem svg,
+.sidebar .navItem.active svg {
+  color: var(--sidebar-icon-color);
+}
+.headerNotFixed {
+  position: relative;
+  top: auto;
+}
+
+.shell {
+  --ui-primary: color-mix(in srgb, var(--accent-base) 88%, black);
+  --accent-solid: color-mix(in srgb, var(--accent-base) 80%, black);
+  --sidebar-icon-color: var(--ui-primary);
+  --ui-raised: color-mix(in srgb, var(--accent-base) 14%, var(--ui-surface));
+}
+:global([data-theme='dark']) .shell {
+  --ui-primary: color-mix(in srgb, var(--accent-base) 65%, white);
+  --ui-raised: color-mix(in srgb, var(--accent-base) 24%, var(--ui-surface));
 }

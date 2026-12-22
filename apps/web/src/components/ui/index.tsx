@@ -1,6 +1,9 @@
 'use client';
 import React, { useId, useMemo, useState } from 'react';
 import styles from './ui.module.css';
+import { Button as BaseButton, Input as BaseInput, Select as BaseSelect } from './controls';
+export { Range } from './controls';
+export { PasswordInput } from '../password-input';
 export { Breadcrumb } from './breadcrumb';
 export type { BreadcrumbItem } from './breadcrumb';
 
@@ -17,7 +20,7 @@ export function Button({
   ...props
 }: ButtonProps) {
   return (
-    <button
+    <BaseButton
       type={type}
       className={`${styles.button} ${styles[variant]} ${styles[tone]} ${className}`}
       {...props}
@@ -56,7 +59,7 @@ export function Card({
   );
 }
 export function Input({ className = '', ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={`${styles.input} ${className}`} {...props} />;
+  return <BaseInput className={`${styles.input} ${className}`} {...props} />;
 }
 export function Textarea({
   className = '',
@@ -68,7 +71,7 @@ export function Select({
   className = '',
   ...props
 }: React.SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select className={`${styles.input} ${styles.select} ${className}`} {...props} />;
+  return <BaseSelect className={`${styles.input} ${styles.select} ${className}`} {...props} />;
 }
 type FormFieldProps = React.InputHTMLAttributes<HTMLInputElement> & {
   label: string;

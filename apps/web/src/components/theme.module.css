@@ -20,7 +20,7 @@
   color-scheme: dark;
   min-height: 100vh;
 }
-.theme[data-theme='light'] {
+:global([data-theme='light']) .theme {
   --ui-background: #f6f8fb;
   --ui-surface: #ffffff;
   --ui-raised: #e3f4fd;

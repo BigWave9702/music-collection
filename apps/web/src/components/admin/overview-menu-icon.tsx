@@ -2,6 +2,13 @@ import type { OverviewSection } from './overview-sections';
 
 export function OverviewMenuIcon({ name }: { name: OverviewSection | 'overview' }) {
   const icons: Record<OverviewSection | 'overview', React.ReactNode> = {
+    'personal-collections': (
+      <>
+        <rect x="4" y="4" width="16" height="16" rx="2" />
+        <circle cx="12" cy="12" r="5" />
+        <circle cx="12" cy="12" r="1" />
+      </>
+    ),
     overview: (
       <>
         <rect x="3" y="3" width="7" height="7" rx="1.5" />

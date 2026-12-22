@@ -1,0 +1,182 @@
+.page {
+  min-height: 100vh;
+  padding: 48px 20px;
+  background: var(--ui-background);
+  color: var(--ui-text);
+  font-family: Arial, sans-serif;
+}
+.embedded {
+  padding: 0 30px 36px;
+  color: var(--ui-text);
+}
+.embedded .card {
+  max-width: none;
+  margin: 0;
+}
+.embedded .card h1 {
+  font-size: 22px;
+}
+.embedded .card button:hover:not(:disabled) {
+  background: var(--ui-raised);
+  color: var(--ui-primary);
+  border-color: var(--ui-primary);
+}
+.embedded .card button:focus-visible {
+  outline: 2px solid var(--ui-primary);
+  outline-offset: 2px;
+}
+@media (max-width: 600px) {
+  .embedded {
+    padding: 0 16px 24px;
+  }
+  .embedded .card {
+    padding: 20px;
+  }
+}
+.card {
+  max-width: 760px;
+  margin: auto;
+  padding: 28px;
+  border-radius: 16px;
+  background: var(--ui-surface);
+}
+.card h1 {
+  margin: 0 0 24px;
+  font-size: 26px;
+}
+.card h2 {
+  margin: 28px 0 16px;
+  font-size: 19px;
+}
+.card p {
+  line-height: 1.5;
+}
+.card a {
+  color: var(--ui-primary);
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+.toolbar label {
+  display: grid;
+  gap: 6px;
+  color: var(--ui-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.toolbar .search {
+  flex: 1 1 220px;
+}
+.toolbar input,
+.toolbar select {
+  height: 40px;
+  min-width: 145px;
+  padding: 0 12px;
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+  font-weight: 400;
+}
+.toolbar input:focus,
+.toolbar select:focus {
+  outline: none;
+  border-color: var(--ui-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-primary) 20%, transparent);
+}
+.card .revokeOthers {
+  min-height: 40px;
+  color: var(--ui-error);
+  border-color: var(--ui-error);
+}
+.card .revokeOthers:hover:not(:disabled) {
+  color: var(--ui-error);
+  border-color: var(--ui-error);
+  background: color-mix(in srgb, var(--ui-error) 10%, var(--ui-surface));
+}
+.card .hint {
+  margin: 0 0 12px;
+  color: var(--ui-muted);
+  font-size: 13px;
+}
+.tableWrap {
+  width: 100%;
+  overflow-x: auto;
+}
+.sessions {
+  width: 100%;
+  min-width: 1100px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+.sessions th,
+.sessions td {
+  padding: 16px 14px;
+  border-bottom: 1px solid var(--ui-divider);
+  vertical-align: middle;
+}
+.sessions th {
+  color: var(--ui-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sessions td {
+  color: var(--ui-text);
+}
+.sessions td:nth-child(4),
+.sessions td:nth-child(5),
+.sessions td:nth-child(6) {
+  white-space: nowrap;
+}
+.sessions .empty {
+  text-align: center;
+  color: var(--ui-muted);
+  padding: 28px 14px;
+}
+.current {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--ui-raised);
+  color: var(--ui-primary);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.expired {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--ui-background);
+  color: var(--ui-muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.card button {
+  padding: 9px 14px;
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ui-text);
+  cursor: pointer;
+}
+.card button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.card .logout {
+  margin-top: 16px;
+  background: var(--ui-primary);
+  color: white;
+  border-color: var(--ui-primary);
+}
+.error {
+  color: var(--ui-error);
+}

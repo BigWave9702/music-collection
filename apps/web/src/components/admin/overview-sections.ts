@@ -2,6 +2,14 @@ import { additionalSections } from './additional-sections';
 
 export const overviewSections = {
   ...additionalSections,
+  'personal-collections': {
+    vi: 'Bộ sưu tập của tôi',
+    en: 'My collections',
+    description: 'Những bộ sưu tập âm nhạc của bạn.',
+    descriptionEn: 'Your music collections.',
+    columns: [],
+    columnsEn: [],
+  },
   'applications-dashboard': {
     vi: 'Dashboard xét duyệt',
     en: 'Applications dashboard',

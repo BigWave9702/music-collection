@@ -1,13 +1,13 @@
 .breadcrumb {
   min-width: 0;
-  color: #8c9db2;
-  font-size: 13px;
+  color: var(--ui-muted, #7b8796);
+  font-size: 14px;
 }
 .list {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
   gap: 10px;
   list-style: none;
   margin: 0;
@@ -19,36 +19,84 @@
   gap: 10px;
   min-width: 0;
 }
+.item:last-child {
+  flex-shrink: 1;
+}
 .separator {
-  color: #7f90a6;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  color: var(--ui-muted, #7b8796);
+}
+.link,
+.label,
+.current {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.link,
+.label {
+  color: var(--ui-muted, #7b8796);
 }
 .link {
-  color: var(--ui-muted, #9aadc4);
   text-decoration: none;
 }
 .link:hover {
-  color: #03a9f4;
+  color: var(--ui-primary, #03a9f4);
 }
-.link:focus-visible {
-  outline: 2px solid #03a9f4;
+.link:focus-visible,
+.ellipsis summary:focus-visible,
+.hiddenItems a:focus-visible {
+  outline: 2px solid var(--ui-primary, #03a9f4);
   outline-offset: 3px;
-  border-radius: 2px;
+  border-radius: 3px;
 }
 .breadcrumb .current {
-  display: inline-block;
-  max-width: 100%;
+  color: var(--ui-text, #172338);
+  font-weight: 500;
+}
+.ellipsis {
+  position: relative;
+  flex: none;
+}
+.ellipsis summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--ui-muted, #7b8796);
+}
+.ellipsis summary::-webkit-details-marker {
+  display: none;
+}
+.ellipsis summary:hover {
+  color: var(--ui-primary, #03a9f4);
+}
+.hiddenItems {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 10px);
+  left: 0;
+  min-width: 180px;
+  max-width: min(280px, 80vw);
+  padding: 6px;
+  border: 1px solid var(--ui-divider, #e7edf3);
+  border-radius: 8px;
+  background: var(--ui-surface, #fff);
+  box-shadow: 0 8px 24px #0002;
+}
+.hiddenItems a,
+.hiddenItems span {
+  display: block;
+  padding: 9px 10px;
+  color: var(--ui-text, #172338);
+  text-decoration: none;
   overflow-wrap: anywhere;
-  background: var(--ui-raised, #173454);
-  color: #03a9f4;
-  border-radius: 20px;
-  padding: 7px 12px;
-  font-weight: 600;
 }
-.label {
-  color: #a7b4c5;
-}
-@media (max-width: 600px) {
-  .list {
-    justify-content: flex-start;
-  }
+.hiddenItems a:hover {
+  color: var(--ui-primary, #03a9f4);
+  background: var(--ui-raised, #e3f4fd);
+  border-radius: 5px;
 }

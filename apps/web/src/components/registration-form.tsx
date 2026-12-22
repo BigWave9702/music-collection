@@ -1,28 +1,42 @@
 'use client';
+import { Input, Button } from './ui/controls';
+
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { AuthLayout, BrandMark, SocialButtons } from './auth-layout';
 import styles from './auth.module.css';
 import { useLanguage } from './language-provider';
+import { passwordPolicyError } from '../lib/password-policy';
+import { PasswordInput } from './password-input';
+import { OtpInput } from './otp-input';
 
 type Form = { displayName: string; email: string; password: string; confirm: string };
 type Field = keyof Form | 'otp';
 type Errors = Partial<Record<Field, string>>;
 const base = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api';
 async function post(path: string, body: object) {
-  const response = await fetch(`${base}/auth/${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  if (!response.ok)
+  let response: Response;
+  try {
+    response = await fetch(`${base}/auth/${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new Error('Không thể kết nối máy chủ. Vui lòng kiểm tra API đang chạy.');
+  }
+  if (!response.ok) {
+    if (response.status >= 500) throw new Error('Máy chủ đang gặp sự cố. Vui lòng thử lại sau.');
+    if (response.status === 429) throw new Error('Quá nhiều yêu cầu. Vui lòng thử lại sau.');
+    if (response.status === 409)
+      throw new Error('Email đã được sử dụng hoặc số lần yêu cầu quá giới hạn.');
     throw new Error(
-      response.status === 409
-        ? 'Email đã được sử dụng hoặc số lần yêu cầu quá giới hạn.'
-        : response.status === 503
-          ? 'Không gửi được email. Vui lòng thử lại sau.'
-          : 'Thông tin không hợp lệ, mã hết hạn hoặc quá số lần thử.',
+      path === 'register'
+        ? 'Thông tin đăng ký không hợp lệ. Vui lòng kiểm tra lại.'
+        : 'Thông tin không hợp lệ, mã hết hạn hoặc quá số lần thử.',
     );
+  }
   return response.json();
 }
 function validate(form: Form): Errors {
@@ -33,19 +47,20 @@ function validate(form: Form): Errors {
   if (!form.email.trim()) errors.email = 'Vui lòng nhập email.';
   else if (form.email.trim().length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
     errors.email = 'Vui lòng nhập địa chỉ email hợp lệ.';
-  if (!form.password) errors.password = 'Vui lòng nhập mật khẩu.';
-  else if (form.password.length < 8 || form.password.length > 128)
-    errors.password = 'Mật khẩu phải có từ 8 đến 128 ký tự.';
+  const passwordError = passwordPolicyError(form.password);
+  if (passwordError) errors.password = passwordError;
   if (!form.confirm) errors.confirm = 'Vui lòng xác nhận mật khẩu.';
   else if (form.confirm !== form.password) errors.confirm = 'Mật khẩu xác nhận không trùng khớp.';
   return errors;
 }
 export default function RegistrationForm() {
   const { t, language } = useLanguage();
+  const router = useRouter();
   const [form, setForm] = useState<Form>({ displayName: '', email: '', password: '', confirm: '' });
   const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
   const [secret, setSecret] = useState('');
-  const [otp, setOtp] = useState('');
+  const [otpDigits, setOtpDigits] = useState<string[]>(Array(6).fill(''));
+  const otp = otpDigits.join('');
   const [message, setMessage] = useState('');
   const [messageType, setMessageType] = useState<'error' | 'success'>('success');
   const [busy, setBusy] = useState(false);
@@ -89,6 +104,7 @@ export default function RegistrationForm() {
         setSecret('');
         setMessageType('success');
         setMessage('Tài khoản đã được tạo thành công.');
+        router.replace('/login');
       }
     } catch (error) {
       setMessageType('error');
@@ -103,7 +119,7 @@ export default function RegistrationForm() {
     try {
       const result = await post('email-verification/resend', { registrationSecret: secret });
       setResendAt(result.resendAvailableAt);
-      setOtp('');
+      setOtpDigits(Array(6).fill(''));
       setTouched({});
       setMessageType('success');
       setMessage('Đã gửi mã mới đến email của bạn.');
@@ -125,18 +141,33 @@ export default function RegistrationForm() {
     return (
       <div className={styles.field}>
         <label htmlFor={name}>{t(label)}</label>
-        <input
-          id={name}
-          name={name}
-          type={type}
-          placeholder={t(placeholder)}
-          autoComplete={autoComplete}
-          value={form[name]}
-          onChange={(e) => setForm((current) => ({ ...current, [name]: e.target.value }))}
-          onBlur={() => touch(name)}
-          aria-invalid={!!error}
-          aria-describedby={error ? `${name}-error` : undefined}
-        />
+        {type === 'password' ? (
+          <PasswordInput
+            id={name}
+            name={name}
+            fieldLabel={t(label)}
+            placeholder={t(placeholder)}
+            autoComplete={autoComplete}
+            value={form[name]}
+            onChange={(e) => setForm((current) => ({ ...current, [name]: e.target.value }))}
+            onBlur={() => touch(name)}
+            aria-invalid={!!error}
+            aria-describedby={error ? `${name}-error` : undefined}
+          />
+        ) : (
+          <Input
+            id={name}
+            name={name}
+            type={type}
+            placeholder={t(placeholder)}
+            autoComplete={autoComplete}
+            value={form[name]}
+            onChange={(e) => setForm((current) => ({ ...current, [name]: e.target.value }))}
+            onBlur={() => touch(name)}
+            aria-invalid={!!error}
+            aria-describedby={error ? `${name}-error` : undefined}
+          />
+        )}
         {error && (
           <p className={styles.error} id={`${name}-error`}>
             {t(error)}
@@ -179,17 +210,15 @@ export default function RegistrationForm() {
             </>
           ) : (
             <div className={styles.field}>
-              <label htmlFor="otp">{t('Verification Code')}</label>
-              <input
-                id="otp"
-                inputMode="numeric"
-                maxLength={6}
-                autoComplete="one-time-code"
-                value={otp}
-                onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+              <span className={styles.otpLabel} id="otp-label">
+                {t('Verification Code')}
+              </span>
+              <OtpInput
+                value={otpDigits}
+                onChange={setOtpDigits}
                 onBlur={() => touch('otp')}
-                aria-invalid={!!(touched.otp && otpError)}
-                aria-describedby={touched.otp && otpError ? 'otp-error' : undefined}
+                language={language}
+                invalid={!!(touched.otp && otpError)}
               />
               {touched.otp && otpError && (
                 <p className={styles.error} id="otp-error">
@@ -203,18 +232,18 @@ export default function RegistrationForm() {
               {t(message)}
             </p>
           )}
-          <button className={styles.submit} disabled={busy} type="submit">
+          <Button className={styles.submit} disabled={busy} aria-busy={busy} type="submit">
             {t(busy ? 'Đang xử lý…' : secret ? 'Verify email' : 'Sign Up')}
-          </button>
+          </Button>
           {secret && (
-            <button
+            <Button
               type="button"
               className={styles.resend}
               disabled={busy || now < resendAt}
               onClick={resend}
             >
               {t('Gửi lại mã')} {now < resendAt ? `(${Math.ceil((resendAt - now) / 1000)}s)` : ''}
-            </button>
+            </Button>
           )}
         </form>
       )}

@@ -1,10 +1,17 @@
 .layout {
+  --ui-primary: color-mix(in srgb, var(--accent-base) 88%, black);
+  --accent-solid: color-mix(in srgb, var(--accent-base) 80%, black);
+  --ui-raised: color-mix(in srgb, var(--accent-base) 14%, var(--ui-surface));
   min-height: 100vh;
   display: grid;
   grid-template-columns: 1fr 1fr;
   background: var(--ui-auth-bg);
   color: var(--ui-text);
   font-family: Arial, sans-serif;
+}
+:global([data-theme='dark']) .layout {
+  --ui-primary: color-mix(in srgb, var(--accent-base) 65%, white);
+  --ui-raised: color-mix(in srgb, var(--accent-base) 24%, var(--ui-surface));
 }
 .layout * {
   box-sizing: border-box;
@@ -14,8 +21,8 @@
   overflow: hidden;
   min-height: 100vh;
   background:
-    #0e1b2b linear-gradient(90deg, rgba(8, 10, 25, 0.68), rgba(8, 10, 25, 0.25)),
-    url('/signInImage.127192f6.png') center / cover no-repeat;
+    #0e1b2b linear-gradient(90deg, rgba(8, 10, 25, 0.74), rgba(8, 10, 25, 0.35)),
+    url('/auth-music-background.png') center / cover no-repeat;
   display: flex;
   align-items: center;
   padding: 70px 12% 70px 21%;
@@ -92,7 +99,15 @@
   font-size: 16px;
   font-weight: 600;
   opacity: 1;
+  cursor: pointer;
+}
+.social button:disabled {
   cursor: not-allowed;
+  opacity: 0.65;
+}
+.social button:not(:disabled):hover {
+  background: var(--ui-raised);
+  border-color: var(--ui-primary);
 }
 .google {
   font-size: 22px;
@@ -133,7 +148,8 @@
   gap: 9px;
   min-width: 0;
 }
-.field label {
+.field label,
+.otpLabel {
   font-size: 16px;
   font-weight: 600;
   color: var(--ui-text);
@@ -157,11 +173,65 @@
   caret-color: var(--ui-text);
 }
 .field input:focus {
-  border-color: #03a9f4;
-  box-shadow: 0 0 0 2px #03a9f427;
+  border-color: var(--ui-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-primary) 20%, transparent);
 }
 .field input[aria-invalid='true'] {
   border-color: #fa5c96;
+}
+.otpGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 50px));
+  gap: clamp(6px, 2vw, 12px);
+}
+.field .otpGrid input {
+  min-width: 0;
+  height: auto;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 600;
+}
+.field .otpGrid input:focus {
+  outline: none;
+  box-shadow: none;
+}
+.passwordWrapper {
+  position: relative;
+  min-width: 0;
+}
+.field .passwordWrapper input {
+  padding-right: 54px;
+}
+.passwordToggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 9px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ui-muted);
+  cursor: pointer;
+}
+.passwordToggle:hover {
+  color: var(--ui-primary);
+  background: var(--ui-raised);
+}
+.passwordToggle:focus-visible {
+  outline: 2px solid var(--ui-primary);
+  outline-offset: 1px;
+}
+.passwordToggle svg {
+  width: 20px;
+  height: 20px;
 }
 .error {
   color: var(--ui-error);
@@ -204,8 +274,8 @@
   cursor: pointer;
 }
 .checkbox input:checked {
-  background: #03a9f4;
-  border-color: #03a9f4;
+  background: var(--accent-solid);
+  border-color: var(--accent-solid);
 }
 .checkbox input:checked::after {
   content: '✓';
@@ -214,32 +284,76 @@
   line-height: 1;
 }
 .checkbox input:focus-visible {
-  outline: 2px solid #03a9f4;
+  outline: 2px solid var(--ui-primary);
   outline-offset: 2px;
 }
 .mutedLink,
 .resend {
-  color: #03a9f4;
+  color: var(--ui-primary);
   font-size: 15px;
   font-weight: 600;
+}
+.mutedLink {
+  text-decoration: none;
 }
 .submit {
   width: 100%;
   height: 50px;
   border: 0;
   border-radius: 28px;
-  background: #03a9f4;
+  background: var(--accent-solid);
   color: white;
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
 }
 .submit:hover:not(:disabled) {
-  background: #028ed0;
+  background: color-mix(in srgb, var(--accent-solid) 85%, black);
 }
 .submit:disabled {
   opacity: 0.6;
+  cursor: not-allowed;
+}
+.submit[aria-busy='true'] {
   cursor: wait;
+}
+.loadingOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: rgba(12, 21, 34, 0.45);
+}
+.loadingCard {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px 32px;
+  border-radius: 14px;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  box-shadow: 0 12px 36px #0003;
+  font-size: 15px;
+  font-weight: 600;
+}
+.loadingSpinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--ui-border);
+  border-top-color: var(--ui-primary);
+  border-radius: 50%;
+  animation: authSpin 0.8s linear infinite;
+}
+@keyframes authSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loadingSpinner {
+    animation: none;
+  }
 }
 .resend {
   background: none;
@@ -258,7 +372,7 @@
   text-align: center;
 }
 .footer a {
-  color: #03a9f4;
+  color: var(--ui-primary);
   text-decoration: none;
   margin-left: 5px;
 }
@@ -329,6 +443,7 @@
     gap: 6px;
   }
   .field label,
+  .otpLabel,
   .checkbox {
     font-size: 14px;
   }

@@ -1,4 +1,5 @@
 'use client';
+import { Button } from './ui/controls';
 
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import styles from './theme.module.css';
@@ -10,6 +11,7 @@ const translations: Record<string, string> = {
     'Discover music, save your favorite albums, and build a collection that is uniquely yours.',
   'Sign In': 'Đăng nhập',
   'Sign in': 'Đăng nhập',
+  'Log in': 'Đăng nhập',
   'Sign Up': 'Đăng ký',
   'Sign Up Complete': 'Đăng ký thành công',
   'Verify Email': 'Xác minh email',
@@ -26,6 +28,7 @@ const translations: Record<string, string> = {
   'Verification Code': 'Mã xác minh',
   'Verify email': 'Xác minh email',
   'or sign in with': 'hoặc đăng nhập bằng',
+  'or log in with': 'hoặc đăng nhập bằng',
   'or sign up with': 'hoặc đăng ký bằng',
   'Chưa hỗ trợ đăng nhập Google': 'Google sign-in is not supported yet',
   'Hãy nhập email': 'Enter your email',
@@ -39,11 +42,27 @@ const translations: Record<string, string> = {
   'Họ và tên không được vượt quá 100 ký tự.': 'Your name must not exceed 100 characters.',
   'Vui lòng nhập địa chỉ email hợp lệ.': 'Please enter a valid email address.',
   'Mật khẩu phải có từ 8 đến 128 ký tự.': 'Password must be between 8 and 128 characters.',
+  'Mật khẩu phải có từ 8 đến 15 ký tự.': 'Password must be between 8 and 15 characters.',
+  'Mật khẩu không được chứa khoảng trắng.': 'Password must not contain whitespace.',
+  'Mật khẩu phải gồm chữ thường, chữ in hoa, số và ký tự đặc biệt.':
+    'Password must include lowercase and uppercase letters, a number, and a special character.',
   'Vui lòng xác nhận mật khẩu.': 'Please confirm your password.',
   'Mật khẩu xác nhận không trùng khớp.': 'Passwords do not match.',
   'Vui lòng nhập mã xác minh gồm 6 chữ số.': 'Please enter the 6-digit verification code.',
   'Chức năng đăng nhập chưa được kết nối với backend.':
     'Sign-in is not connected to the backend yet.',
+  'Quá nhiều yêu cầu. Vui lòng thử lại sau.': 'Too many requests. Please try again later.',
+  'Email hoặc mật khẩu không đúng, hoặc tài khoản không khả dụng.':
+    'Invalid email or password, or account unavailable.',
+  'Không thể đăng nhập. Vui lòng thử lại sau.': 'Unable to log in. Please try again later.',
+  'Không thể kết nối máy chủ. Vui lòng thử lại sau.':
+    'Unable to connect to the server. Please try again later.',
+  'Không thể kết nối máy chủ. Vui lòng kiểm tra API đang chạy.':
+    'Unable to connect to the server. Please check that the API is running.',
+  'Máy chủ đang gặp sự cố. Vui lòng thử lại sau.':
+    'The server is experiencing a problem. Please try again later.',
+  'Thông tin đăng ký không hợp lệ. Vui lòng kiểm tra lại.':
+    'The registration information is invalid. Please check it and try again.',
   'Mã xác minh đã được gửi. Mã có hiệu lực 3 phút.':
     'Verification code sent. It is valid for 3 minutes.',
   'Tài khoản đã được tạo thành công.': 'Your account has been created successfully.',
@@ -175,7 +194,7 @@ export function LanguageToggle() {
   }, [open]);
   return (
     <div className={styles.language} ref={container}>
-      <button
+      <Button
         ref={trigger}
         type="button"
         className={styles.toggle}
@@ -185,11 +204,11 @@ export function LanguageToggle() {
         aria-haspopup="true"
       >
         <Flag language={language} />
-      </button>
+      </Button>
       {open && (
         <div className={styles.languageMenu}>
           {(['vi', 'en'] as const).map((option) => (
-            <button
+            <Button
               key={option}
               type="button"
               className={styles.languageOption}
@@ -207,7 +226,7 @@ export function LanguageToggle() {
                   ✓
                 </span>
               )}
-            </button>
+            </Button>
           ))}
         </div>
       )}

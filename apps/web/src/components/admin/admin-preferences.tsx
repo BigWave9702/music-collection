@@ -24,13 +24,16 @@ export function AdminPreferencesProvider({ children }: { children: React.ReactNo
     function read() {
       try {
         const value = JSON.parse(localStorage.getItem(key) ?? 'null');
-        setPreferences({
+        const next: Preferences = {
           color: value && Object.hasOwn(sidebarColors, value.color) ? value.color : defaults.color,
           fixedNavbar:
             typeof value?.fixedNavbar === 'boolean' ? value.fixedNavbar : defaults.fixedNavbar,
-        });
+        };
+        setPreferences(next);
+        document.documentElement.dataset.accent = next.color;
       } catch {
         setPreferences(defaults);
+        document.documentElement.dataset.accent = defaults.color;
       }
     }
     read();
@@ -42,6 +45,7 @@ export function AdminPreferencesProvider({ children }: { children: React.ReactNo
   }, []);
   function update(next: Preferences) {
     setPreferences(next);
+    document.documentElement.dataset.accent = next.color;
     try {
       localStorage.setItem(key, JSON.stringify(next));
     } catch {

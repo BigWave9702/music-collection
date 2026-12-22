@@ -1,4 +1,6 @@
 'use client';
+import { Button } from './ui/controls';
+
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import styles from './theme.module.css';
 import { useLanguage } from './language-provider';
@@ -11,18 +13,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>('dark');
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(storageKey);
+      const saved = document.documentElement.dataset.theme;
       if (saved === 'light' || saved === 'dark') setTheme(saved);
     } catch {
       /* Storage may be unavailable. */
     }
   }, []);
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
   const toggleTheme = useCallback(() => {
     const next = theme === 'dark' ? 'light' : 'dark';
     setTheme(next);
+    document.documentElement.dataset.theme = next;
     try {
       localStorage.setItem(storageKey, next);
     } catch {
@@ -31,9 +31,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, [theme]);
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme }}>
-      <div data-theme={theme} className={styles.theme}>
-        {children}
-      </div>
+      <div className={styles.theme}>{children}</div>
     </ThemeContext.Provider>
   );
 }
@@ -50,7 +48,7 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
         ? 'Chuyển sang giao diện tối'
         : 'Switch to dark mode';
   return (
-    <button
+    <Button
       type="button"
       className={`${styles.toggle} ${className}`}
       onClick={context.toggleTheme}
@@ -82,6 +80,6 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
           <path d="M20.9 13.2A9 9 0 0 1 10.8 3.1 9 9 0 1 0 20.9 13.2Z" />
         </svg>
       )}
-    </button>
+    </Button>
   );
 }

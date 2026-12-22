@@ -7,6 +7,15 @@ export function validateEnvironment(config: Environment): Environment {
     errors.push('NODE_ENV không hợp lệ');
   const port = Number(config.PORT ?? 3001);
   if (!Number.isInteger(port) || port < 1 || port > 65535) errors.push('PORT phải từ 1 đến 65535');
+  for (const name of ['AUTH_SESSION_SECONDS', 'AUTH_REMEMBER_SESSION_SECONDS']) {
+    if (
+      config[name] !== undefined &&
+      (!Number.isInteger(Number(config[name])) ||
+        Number(config[name]) < 60 ||
+        Number(config[name]) > 31536000)
+    )
+      errors.push(`${name} phải từ 60 đến 31536000 giây`);
+  }
 
   function validateUrl(name: string, protocols: string[], required: boolean) {
     const value = config[name];
@@ -24,6 +33,43 @@ export function validateEnvironment(config: Environment): Environment {
 
   validateUrl('DATABASE_URL', ['postgres:', 'postgresql:'], true);
   validateUrl('REDIS_URL', ['redis:', 'rediss:'], false);
+  const googleEnabled = String(config.GOOGLE_AUTH_ENABLED ?? 'false');
+  if (!['true', 'false'].includes(googleEnabled))
+    errors.push('GOOGLE_AUTH_ENABLED must be true or false');
+  if (googleEnabled === 'true') {
+    for (const key of ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET'])
+      if (typeof config[key] !== 'string' || !String(config[key]).trim())
+        errors.push(`${key} is required`);
+    validateUrl(
+      'GOOGLE_REDIRECT_URI',
+      nodeEnv === 'production' ? ['https:'] : ['http:', 'https:'],
+      true,
+    );
+  }
+  const imagekitEnabled = String(config.IMAGEKIT_ENABLED ?? 'false');
+  if (!['true', 'false'].includes(imagekitEnabled))
+    errors.push('IMAGEKIT_ENABLED must be true or false');
+  if (imagekitEnabled === 'true') {
+    if (typeof config.IMAGEKIT_PRIVATE_KEY !== 'string' || !config.IMAGEKIT_PRIVATE_KEY.trim())
+      errors.push('IMAGEKIT_PRIVATE_KEY is required');
+    validateUrl('IMAGEKIT_URL_ENDPOINT', ['https:'], true);
+  }
+  if (nodeEnv === 'production' && !config.WEB_ORIGIN)
+    errors.push('WEB_ORIGIN is required in production');
+  if (config.WEB_ORIGIN) {
+    try {
+      const origin = String(config.WEB_ORIGIN);
+      const parsed = new URL(origin);
+      if (
+        !['http:', 'https:'].includes(parsed.protocol) ||
+        parsed.origin !== origin ||
+        (nodeEnv === 'production' && parsed.protocol !== 'https:')
+      )
+        throw new Error('invalid');
+    } catch {
+      errors.push('WEB_ORIGIN must be a valid web origin');
+    }
+  }
   const smtpEnabled = String(config.SMTP_ENABLED ?? 'false');
   if (!['true', 'false'].includes(smtpEnabled)) errors.push('SMTP_ENABLED phải là true hoặc false');
   if (smtpEnabled === 'true') {

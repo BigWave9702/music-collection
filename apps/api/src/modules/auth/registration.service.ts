@@ -74,6 +74,7 @@ export class RegistrationService {
     const result = await client.eval(
       `
       if redis.call('EXISTS',KEYS[1])==0 then return false end
+      if tonumber(redis.call('HGET',KEYS[1],'verifyingUntil') or '0')>tonumber(ARGV[1]) then return false end
       if tonumber(redis.call('HGET',KEYS[1],'resendAt'))>tonumber(ARGV[1]) then return false end
       local limit=redis.call('HGET',KEYS[1],'limitKey')
       local n=redis.call('INCR',limit)
@@ -101,18 +102,22 @@ export class RegistrationService {
   async verify(secret: string, otp: string) {
     const client = this.redis.getClient();
     const key = keyFor(secret);
+    const claim = randomBytes(16).toString('hex');
     const result = await client.eval(
       `
       if redis.call('EXISTS',KEYS[1])==0 then return false end
       if tonumber(redis.call('HGET',KEYS[1],'expiresAt'))<=tonumber(ARGV[1]) then return false end
+      if tonumber(redis.call('HGET',KEYS[1],'verifyingUntil') or '0')>tonumber(ARGV[1]) then return false end
       if tonumber(redis.call('HGET',KEYS[1],'attempts'))>=3 then return false end
       if redis.call('HGET',KEYS[1],'codeMac')~=ARGV[2] then redis.call('HINCRBY',KEYS[1],'attempts',1); return false end
       local data=redis.call('HMGET',KEYS[1],'email','displayName','passwordHash')
-      redis.call('DEL',KEYS[1]); return data`,
+      redis.call('HSET',KEYS[1],'verifyingClaim',ARGV[3],'verifyingUntil',ARGV[4]); return data`,
       1,
       key,
       Date.now(),
       mac(secret, otp),
+      claim,
+      Date.now() + 30000,
     );
     if (!Array.isArray(result) || result.length !== 3) throw new BadRequestException();
     const [email, displayName, passwordHash] = result as string[];
@@ -130,9 +135,25 @@ export class RegistrationService {
         });
       });
     } catch (error) {
+      await client.eval(
+        "if redis.call('HGET',KEYS[1],'verifyingClaim')==ARGV[1] then redis.call('HDEL',KEYS[1],'verifyingClaim','verifyingUntil') end",
+        1,
+        key,
+        claim,
+      );
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')
         throw new ConflictException();
       throw error;
+    }
+    try {
+      await client.eval(
+        "if redis.call('HGET',KEYS[1],'verifyingClaim')==ARGV[1] then redis.call('DEL',KEYS[1]) end",
+        1,
+        key,
+        claim,
+      );
+    } catch {
+      /* The account is already committed; the temporary key expires automatically. */
     }
     return { message: 'Registration completed' };
   }

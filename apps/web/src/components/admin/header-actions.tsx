@@ -1,4 +1,5 @@
 'use client';
+import { Input, Button } from '../ui/controls';
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -10,13 +11,6 @@ import { additionalPages } from './additional-sections';
 const pages = [
   ...additionalPages.map(([id, vi, en]) => [`${vi} / ${en}`, `/admin-preview/overview/${id}`]),
   ['Dashboard', '/admin-preview'],
-  ['Badge', '/admin-preview/components/badge'],
-  ['Button', '/admin-preview/components/buttons'],
-  ['Input', '/admin-preview/components/input'],
-  ['Form Layouts', '/admin-preview/components/form-layouts'],
-  ['Form Custom', '/admin-preview/components/form-custom'],
-  ['Form Validation', '/admin-preview/components/form-validation'],
-  ['Orders Table', '/admin-preview/components/orders-table'],
   ['Báo cáo vi phạm / Reports', '/admin-preview/overview/reports'],
   ['Kiểm duyệt / Moderation', '/admin-preview/overview/moderation'],
   ['Nhật ký quản trị / Admin activity', '/admin-preview/overview/audit'],
@@ -67,7 +61,7 @@ function Icon({ name }: { name: 'search' | 'mail' | 'bell' | 'close' }) {
     </svg>
   );
 }
-export function HeaderSearch() {
+export function HeaderSearch({ basePath = '/admin-preview' }: { basePath?: string }) {
   const { language } = useLanguage();
   const [phase, setPhase] = useState<'closed' | 'open' | 'closing'>('closed');
   const [query, setQuery] = useState('');
@@ -106,9 +100,18 @@ export function HeaderSearch() {
   const matches = pages.filter(([label, href]) =>
     `${label} ${href}`.toLowerCase().includes(query.trim().toLowerCase()),
   );
+  const pageUrl = (href: string) => {
+    if (basePath === '/admin') {
+      if (href === '/admin-preview') return '/admin/dashboard';
+      if (href === '/admin-preview/overview/profile') return '/admin/profile/info';
+      if (href.startsWith('/admin-preview/overview/'))
+        return href.replace('/admin-preview/overview/', '/admin/profile/');
+    }
+    return href.replace(/^\/admin-preview/, basePath);
+  };
   return (
     <>
-      <button
+      <Button
         ref={trigger}
         type="button"
         className={styles.iconButton}
@@ -119,9 +122,9 @@ export function HeaderSearch() {
         }}
       >
         <Icon name="search" />
-      </button>
+      </Button>
       {phase !== 'closed' &&
-        trigger.current?.closest('[data-theme]') &&
+        trigger.current?.closest('[data-admin-shell]') &&
         createPortal(
           <div
             className={`${styles.overlay} ${phase === 'closing' ? styles.closing : ''}`}
@@ -135,29 +138,29 @@ export function HeaderSearch() {
               onClick={(event) => event.stopPropagation()}
             >
               <div className={styles.searchBar}>
-                <input
+                <Input
                   ref={input}
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder={language === 'vi' ? 'Tìm kiếm trang...' : 'Search links...'}
                   aria-label={language === 'vi' ? 'Tìm kiếm trang' : 'Search pages'}
                 />
-                <button
+                <Button
                   className={styles.closeSearch}
                   type="button"
                   aria-label={language === 'vi' ? 'Đóng' : 'Close'}
                   onClick={close}
                 >
                   <Icon name="close" />
-                </button>
+                </Button>
               </div>
               <div className={styles.searchResults}>
                 <h3>{language === 'vi' ? 'Liên kết nhanh' : 'Quick Page Links'}</h3>
                 {matches.length ? (
                   matches.map(([label, href]) => (
-                    <Link href={href} key={href} onClick={() => setPhase('closed')}>
+                    <Link href={pageUrl(href)} key={href} onClick={() => setPhase('closed')}>
                       <strong>{label}</strong>
-                      <small>{href}</small>
+                      <small>{pageUrl(href)}</small>
                     </Link>
                   ))
                 ) : (
@@ -170,7 +173,7 @@ export function HeaderSearch() {
               </div>
             </section>
           </div>,
-          trigger.current.closest('[data-theme]')!,
+          trigger.current.closest('[data-admin-shell]')!,
         )}
     </>
   );
@@ -212,7 +215,7 @@ export function HeaderInboxNotifications() {
     <div className={styles.actions} ref={container}>
       {(['mail', 'bell'] as const).map((kind) => (
         <div className={styles.popoverAnchor} key={kind}>
-          <button
+          <Button
             type="button"
             className={styles.iconButton}
             aria-label={
@@ -232,7 +235,7 @@ export function HeaderInboxNotifications() {
             <span className={`${styles.badge} ${kind === 'bell' ? styles.pink : ''}`}>
               {kind === 'mail' ? 3 : 5}
             </span>
-          </button>
+          </Button>
           {open === kind && (
             <section
               className={styles.popover}
@@ -304,7 +307,7 @@ export function HeaderProfile() {
   }, [open]);
   return (
     <div className={styles.popoverAnchor} ref={container}>
-      <button
+      <Button
         ref={trigger}
         type="button"
         className={styles.profileTrigger}
@@ -314,7 +317,7 @@ export function HeaderProfile() {
         onClick={() => setOpen((current) => !current)}
       >
         JD
-      </button>
+      </Button>
       {open && (
         <section
           className={`${styles.popover} ${styles.profilePanel}`}

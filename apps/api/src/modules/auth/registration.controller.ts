@@ -1,12 +1,21 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
+import { ApiTags } from '@nestjs/swagger';
 import { IsEmail, IsString, Length, Matches, MaxLength, MinLength } from 'class-validator';
 import { RegistrationService } from './registration.service';
 
 class RegisterDto {
   @IsString() @Length(1, 100) displayName!: string;
   @IsEmail() @MaxLength(254) email!: string;
-  @IsString() @MinLength(8) @MaxLength(128) password!: string;
+  @IsString()
+  @MinLength(8)
+  @MaxLength(15)
+  @Matches(/^\S+$/u)
+  @Matches(/[a-z]/)
+  @Matches(/[A-Z]/)
+  @Matches(/[0-9]/)
+  @Matches(/[\p{P}\p{S}]/u)
+  password!: string;
 }
 class RequestDto {
   @IsString() @Matches(/^[a-f0-9]{64}$/) registrationSecret!: string;
@@ -15,6 +24,7 @@ class VerifyDto extends RequestDto {
   @IsString() @Matches(/^\d{6}$/) code!: string;
 }
 
+@ApiTags('Authentication')
 @Controller('auth')
 export class RegistrationController {
   constructor(private readonly registration: RegistrationService) {}

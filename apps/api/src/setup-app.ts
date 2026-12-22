@@ -35,7 +35,7 @@ export function setupApp(app: INestApplication) {
   const origins = (process.env.CORS_ORIGINS ?? 'http://localhost:5173')
     .split(',')
     .map((value) => value.trim());
-  app.enableCors({ origin: origins });
+  app.enableCors({ origin: origins, credentials: true });
   if (process.env.NODE_ENV !== 'production') {
     const config = new DocumentBuilder()
       .setTitle('Music Collection API')

@@ -1,4 +1,5 @@
 'use client';
+import { Input, Button } from '../ui/controls';
 
 import Link from 'next/link';
 import { useLanguage } from '../language-provider';
@@ -7,7 +8,13 @@ import styles from './overview-section.module.css';
 import { overviewSections, type OverviewSection } from './overview-sections';
 import { overviewMockRows } from './overview-mock-data';
 import { additionalGroups } from './additional-sections';
-export function OverviewSectionPage({ section }: { section: OverviewSection }) {
+export function OverviewSectionPage({
+  section,
+  basePath = '/admin-preview',
+}: {
+  section: OverviewSection;
+  basePath?: string;
+}) {
   const { language } = useLanguage();
   const vi = language === 'vi';
   const item = overviewSections[section];
@@ -51,7 +58,9 @@ export function OverviewSectionPage({ section }: { section: OverviewSection }) {
           <h1>{vi ? item.vi : item.en}</h1>
           <p>{vi ? item.description : item.descriptionEn}</p>
         </div>
-        <Link href="/admin-preview">{vi ? 'Về tổng quan' : 'Back to overview'}</Link>
+        <Link href={basePath === '/admin' ? '/admin/dashboard' : basePath}>
+          {vi ? 'Về tổng quan' : 'Back to overview'}
+        </Link>
       </div>
       <section className={styles.card}>
         <h2>{vi ? item.vi : item.en}</h2>
@@ -64,34 +73,34 @@ export function OverviewSectionPage({ section }: { section: OverviewSection }) {
           <fieldset className={styles.fields} disabled>
             <label>
               {vi ? 'Họ và tên' : 'Full name'}
-              <input type="text" defaultValue="Nguyễn Minh Anh" />
+              <Input type="text" defaultValue="Nguyễn Minh Anh" />
             </label>
             <label>
               Email
-              <input type="email" defaultValue="admin@example.com" />
+              <Input type="email" defaultValue="admin@example.com" />
             </label>
             <label>
               {vi ? 'Vai trò' : 'Role'}
-              <input type="text" defaultValue="Admin" />
+              <Input type="text" defaultValue="Admin" />
             </label>
-            <button type="button">{vi ? 'Lưu thay đổi' : 'Save changes'}</button>
+            <Button type="button">{vi ? 'Lưu thay đổi' : 'Save changes'}</Button>
           </fieldset>
         )}
         {section === 'security' && (
           <fieldset className={styles.fields} disabled>
             <label>
               {vi ? 'Mật khẩu hiện tại' : 'Current password'}
-              <input type="password" autoComplete="current-password" />
+              <Input type="password" autoComplete="current-password" />
             </label>
             <label>
               {vi ? 'Mật khẩu mới' : 'New password'}
-              <input type="password" autoComplete="new-password" />
+              <Input type="password" autoComplete="new-password" />
             </label>
             <label>
               {vi ? 'Xác nhận mật khẩu mới' : 'Confirm new password'}
-              <input type="password" autoComplete="new-password" />
+              <Input type="password" autoComplete="new-password" />
             </label>
-            <button type="button">{vi ? 'Đổi mật khẩu' : 'Change password'}</button>
+            <Button type="button">{vi ? 'Đổi mật khẩu' : 'Change password'}</Button>
           </fieldset>
         )}
         {section === 'settings' && (
@@ -119,10 +128,14 @@ export function OverviewSectionPage({ section }: { section: OverviewSection }) {
               </div>
             ))}
             <div className={styles.shortcuts}>
-              <Link href="/admin-preview/overview/artist-applications">
+              <Link
+                href={`${basePath}/${basePath === '/admin' ? 'profile' : 'overview'}/artist-applications`}
+              >
                 {vi ? 'Xem đơn nghệ sĩ' : 'View artist applications'} →
               </Link>
-              <Link href="/admin-preview/overview/seller-applications">
+              <Link
+                href={`${basePath}/${basePath === '/admin' ? 'profile' : 'overview'}/seller-applications`}
+              >
                 {vi ? 'Xem đơn người bán' : 'View seller applications'} →
               </Link>
             </div>
@@ -134,7 +147,7 @@ export function OverviewSectionPage({ section }: { section: OverviewSection }) {
               <div className={styles.stat} key={id}>
                 <span>{vi ? labelVi : labelEn}</span>
                 <strong>{overviewMockRows[id]?.length ?? 0}</strong>
-                <Link href={`/admin-preview/overview/${id}`}>
+                <Link href={`${basePath}/${basePath === '/admin' ? 'profile' : 'overview'}/${id}`}>
                   {vi ? 'Xem danh sách' : 'View list'} →
                 </Link>
               </div>

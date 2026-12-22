@@ -1,17 +1,24 @@
 'use client';
+import { Button } from '../ui/controls';
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import styles from './dashboard.module.css';
 import { ThemeToggle } from '../theme-provider';
 import { LanguageToggle, useLanguage } from '../language-provider';
 import { BrandMark } from '../brand-mark';
 import { useHeaderScrolled } from './use-header-scrolled';
+import { AdminSettings } from './admin-settings';
+import { useAdminPreferences } from './admin-preferences';
 import { useSidebarScroll } from './use-sidebar-scroll';
 import { SortableMenu } from './sidebar-customization';
 import { Breadcrumb } from '../ui/breadcrumb';
-import { HeaderSearch, HeaderInboxNotifications, HeaderProfile } from './header-actions';
+import { HeaderSearch, HeaderInboxNotifications } from './header-actions';
 import { OverviewSectionPage } from './overview-section';
+import { PersonalCollections, Profile } from './profile';
+import { AccountSessions } from '../account-sessions';
+import { ChangePassword } from './change-password';
 import { overviewSections, type OverviewSection } from './overview-sections';
 import { OverviewMenuIcon } from './overview-menu-icon';
 import { additionalGroups } from './additional-sections';
@@ -194,7 +201,7 @@ function Graph() {
       <path
         d="M0 138 C50 138 55 137 85 155 S125 171 150 170 H230 C260 170 265 100 300 100 H370 C410 100 415 35 450 40 S520 45 535 55 S575 125 600 120"
         fill="none"
-        stroke="#03a9f4"
+        stroke="var(--ui-primary)"
         strokeWidth="3"
       />
       <path
@@ -206,9 +213,14 @@ function Graph() {
     </svg>
   );
 }
+const adminSectionPath = (basePath: string, id: string) =>
+  basePath === '/admin'
+    ? `${basePath}/profile/${id === 'profile' ? 'info' : id}`
+    : `${basePath}/overview/${id}`;
 type MenuGroup = 'overview' | 'account' | 'community' | 'music' | 'commerce' | 'analytics';
 const groupForSection = (value?: OverviewSection): MenuGroup => {
-  if (value && ['profile', 'security', 'sessions'].includes(value)) return 'account';
+  if (value && ['profile', 'security', 'sessions', 'personal-collections'].includes(value))
+    return 'account';
   if (
     value &&
     ['applications-dashboard', 'artist-applications', 'seller-applications'].includes(value)
@@ -225,12 +237,77 @@ const groupForSection = (value?: OverviewSection): MenuGroup => {
   return match ?? 'overview';
 };
 
-export function AdminDashboard({ section }: { section?: OverviewSection }) {
+export function AdminDashboard({
+  section,
+  basePath = '/admin-preview',
+  user,
+}: {
+  section?: OverviewSection;
+  basePath?: string;
+  user?: { displayName: string; email: string };
+}) {
+  const router = useRouter();
   const scrolled = useHeaderScrolled();
+  const { preferences } = useAdminPreferences();
   const sidebarScroll = useSidebarScroll();
   const { t, language } = useLanguage();
+  const [accountProfile, setAccountProfile] = useState<{
+    displayName: string;
+    email: string;
+    avatarUrl?: string | null;
+  } | null>(null);
+  const userEmail = user?.email;
+  useEffect(() => {
+    if (!userEmail) {
+      setAccountProfile(null);
+      return;
+    }
+    const controller = new AbortController();
+    const base = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api';
+    fetch(`${base}/profile/me`, {
+      credentials: 'include',
+      cache: 'no-store',
+      signal: controller.signal,
+    })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (data && !controller.signal.aborted) setAccountProfile(data.profile);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [userEmail]);
+  const accountName = accountProfile?.displayName ?? user?.displayName ?? 'Jonathan Deo';
+  const initials = user
+    ? accountName
+        .trim()
+        .split(/\s+/)
+        .slice(-2)
+        .map((part) => part[0]?.toUpperCase())
+        .join('')
+    : 'JD';
+  const avatar = accountProfile?.avatarUrl;
   const [open, setOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState(false);
+  async function logout() {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    setLogoutError(false);
+    try {
+      const base = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api';
+      const response = await fetch(`${base}/auth/logout`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+      if (!response.ok) throw new Error('Logout failed');
+      router.replace('/login');
+      router.refresh();
+    } catch {
+      setLogoutError(true);
+      setLoggingOut(false);
+    }
+  }
   const accountContainer = useRef<HTMLDivElement>(null);
   const accountTrigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -342,10 +419,10 @@ export function AdminDashboard({ section }: { section?: OverviewSection }) {
           : [];
   const [metric, setMetric] = useState<'Profit' | 'Expenses'>('Profit');
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} data-admin-shell>
       <aside className={styles.rail}>
         <BrandMark className={styles.mark} />
-        <button
+        <Button
           type="button"
           className={`${styles.railButton} ${group === 'overview' ? styles.railActive : ''}`}
           aria-label={language === 'vi' ? 'Tổng quan' : 'Overview'}
@@ -354,9 +431,9 @@ export function AdminDashboard({ section }: { section?: OverviewSection }) {
           onClick={() => selectGroup('overview')}
         >
           <OverviewMenuIcon name="overview" />
-        </button>
+        </Button>
         {groups.map((item) => (
-          <button
+          <Button
             key={item.id}
             type="button"
             className={`${styles.railButton} ${group === item.id ? styles.railActive : ''}`}
@@ -366,7 +443,7 @@ export function AdminDashboard({ section }: { section?: OverviewSection }) {
             onClick={() => selectGroup(item.id)}
           >
             <Icon name={item.icon} />
-          </button>
+          </Button>
         ))}
       </aside>
       <aside id="admin-sidebar" className={`${styles.sidebar} ${open ? styles.sidebarOpen : ''}`}>
@@ -379,22 +456,22 @@ export function AdminDashboard({ section }: { section?: OverviewSection }) {
             role="group"
             aria-label={language === 'vi' ? 'Nhóm menu' : 'Menu groups'}
           >
-            <button
+            <Button
               type="button"
               aria-pressed={group === 'overview'}
               onClick={() => setGroup('overview')}
             >
               {language === 'vi' ? 'Tổng quan' : 'Overview'}
-            </button>
+            </Button>
             {groups.map((item) => (
-              <button
+              <Button
                 key={item.id}
                 type="button"
                 aria-pressed={group === item.id}
                 onClick={() => setGroup(item.id)}
               >
                 {language === 'vi' ? item.vi : item.en}
-              </button>
+              </Button>
             ))}
           </div>
           {group === 'overview' ? (
@@ -404,7 +481,7 @@ export function AdminDashboard({ section }: { section?: OverviewSection }) {
               </div>
               <nav aria-label={language === 'vi' ? 'Dashboard tổng quan' : 'Overview dashboard'}>
                 <Link
-                  href="/admin-preview"
+                  href={basePath === '/admin' ? '/admin/dashboard' : basePath}
                   className={`${styles.navItem} ${!section ? styles.active : ''}`}
                 >
                   <OverviewMenuIcon name="overview" />
@@ -423,7 +500,7 @@ export function AdminDashboard({ section }: { section?: OverviewSection }) {
                     label: language === 'vi' ? overviewSections[id].vi : overviewSections[id].en,
                     content: (
                       <Link
-                        href={`/admin-preview/overview/${id}`}
+                        href={adminSectionPath(basePath, id)}
                         className={`${styles.navItem} ${section === id ? styles.active : ''}`}
                       >
                         <OverviewMenuIcon name={id} />
@@ -445,7 +522,7 @@ export function AdminDashboard({ section }: { section?: OverviewSection }) {
                     label: language === 'vi' ? overviewSections[id].vi : overviewSections[id].en,
                     content: (
                       <Link
-                        href={`/admin-preview/overview/${id}`}
+                        href={adminSectionPath(basePath, id)}
                         className={`${styles.navItem} ${section === id ? styles.active : ''}`}
                       >
                         <OverviewMenuIcon name={id} />
@@ -470,7 +547,7 @@ export function AdminDashboard({ section }: { section?: OverviewSection }) {
                       label: language === 'vi' ? overviewSections[id].vi : overviewSections[id].en,
                       content: (
                         <Link
-                          href={`/admin-preview/overview/${id}`}
+                          href={adminSectionPath(basePath, id)}
                           className={`${styles.navItem} ${section === id ? styles.active : ''}`}
                         >
                           <OverviewMenuIcon name={id} />
@@ -489,27 +566,25 @@ export function AdminDashboard({ section }: { section?: OverviewSection }) {
                 <SortableMenu
                   storageKey="mcollection-account-menu"
                   label="Account"
-                  items={(['profile', 'security', 'sessions'] as const).map((id) => ({
-                    id,
-                    label: language === 'vi' ? overviewSections[id].vi : overviewSections[id].en,
-                    content: (
-                      <Link
-                        href={`/admin-preview/overview/${id}`}
-                        className={`${styles.navItem} ${section === id ? styles.active : ''}`}
-                      >
-                        <OverviewMenuIcon name={id} />
-                        {language === 'vi' ? overviewSections[id].vi : overviewSections[id].en}
-                      </Link>
-                    ),
-                  }))}
+                  items={(['profile', 'security', 'sessions', 'personal-collections'] as const).map(
+                    (id) => ({
+                      id,
+                      label: language === 'vi' ? overviewSections[id].vi : overviewSections[id].en,
+                      content: (
+                        <Link
+                          href={adminSectionPath(basePath, id)}
+                          className={`${styles.navItem} ${section === id ? styles.active : ''}`}
+                        >
+                          <OverviewMenuIcon name={id} />
+                          {language === 'vi' ? overviewSections[id].vi : overviewSections[id].en}
+                        </Link>
+                      ),
+                    }),
+                  )}
                 />
               </nav>
             </>
           )}
-          <div className={styles.separator} />
-          <Link className={styles.componentLink} href="/admin-preview/components/badge">
-            {t('Thành phần mẫu')}
-          </Link>
         </div>
       </aside>
       <div
@@ -524,21 +599,23 @@ export function AdminDashboard({ section }: { section?: OverviewSection }) {
           >
             <div className={styles.accountIdentity}>
               <span className={styles.accountAvatar} aria-hidden="true">
-                JD
+                {avatar ? <img src={avatar} alt="" /> : initials}
               </span>
               <span>
-                <strong>Jonathan Deo</strong>
+                <strong>{accountName}</strong>
                 <small>
-                  {language === 'vi'
-                    ? 'Quản trị viên · Dữ liệu mẫu'
-                    : 'Administrator · Sample data'}
+                  {user
+                    ? user.email
+                    : language === 'vi'
+                      ? 'Quản trị viên · Dữ liệu mẫu'
+                      : 'Administrator · Sample data'}
                 </small>
               </span>
             </div>
             <div className={styles.accountMenuLinks}>
               {(['profile', 'security', 'sessions'] as const).map((id) => (
                 <Link
-                  href={`/admin-preview/overview/${id}`}
+                  href={adminSectionPath(basePath, id)}
                   key={id}
                   onClick={() => {
                     setAccountOpen(false);
@@ -551,10 +628,44 @@ export function AdminDashboard({ section }: { section?: OverviewSection }) {
                   </span>
                 </Link>
               ))}
+              <div className={styles.accountLogout}>
+                <Button type="button" onClick={() => void logout()} disabled={loggingOut}>
+                  <svg
+                    aria-hidden="true"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M10 17v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2" />
+                    <path d="M14 8l4 4-4 4M8 12h10" />
+                  </svg>
+                  <span>
+                    {language === 'vi'
+                      ? loggingOut
+                        ? 'Đang đăng xuất…'
+                        : 'Đăng xuất'
+                      : loggingOut
+                        ? 'Signing out…'
+                        : 'Sign out'}
+                  </span>
+                </Button>
+                {logoutError && (
+                  <p role="alert">
+                    {language === 'vi'
+                      ? 'Không thể đăng xuất. Vui lòng thử lại.'
+                      : 'Could not sign out. Please try again.'}
+                  </p>
+                )}
+              </div>
             </div>
           </section>
         )}
-        <button
+        <Button
           ref={accountTrigger}
           type="button"
           className={`${styles.accountButton} ${accountOpen ? styles.accountButtonActive : ''}`}
@@ -565,29 +676,44 @@ export function AdminDashboard({ section }: { section?: OverviewSection }) {
           onClick={() => setAccountOpen((current) => !current)}
         >
           <span className={styles.accountAvatar} aria-hidden="true">
-            JD
+            {avatar ? <img src={avatar} alt="" /> : initials}
           </span>
           <span className={styles.accountText}>
-            <strong>Jonathan Deo</strong>
-            <small>{language === 'vi' ? 'Quản trị viên · Mẫu' : 'Administrator · Sample'}</small>
+            <strong>{accountName}</strong>
+            <small>
+              {user
+                ? user.email
+                : language === 'vi'
+                  ? 'Quản trị viên · Mẫu'
+                  : 'Administrator · Sample'}
+            </small>
           </span>
-        </button>
+        </Button>
       </div>
       <main className={`${styles.main} ${open ? styles.mainCollapsed : ''}`}>
-        <header className={`${styles.topbar} ${scrolled ? styles.topbarScrolled : ''}`}>
-          <button
+        <header
+          className={`${styles.topbar} ${preferences.fixedNavbar && scrolled ? styles.topbarScrolled : ''} ${!preferences.fixedNavbar ? styles.headerNotFixed : ''}`}
+        >
+          <Button
             className={styles.iconButton}
             aria-label="Ẩn hoặc hiện thanh bên"
             aria-controls="admin-sidebar"
             onClick={() => setOpen(!open)}
           >
             <Icon name="menu" />
-          </button>
+          </Button>
           <Breadcrumb
+            ellipsisLabel={language === 'vi' ? 'Các cấp điều hướng khác' : 'More breadcrumb levels'}
             items={
               section
                 ? [
-                    { label: 'Dashboard', href: '/admin-preview' },
+                    {
+                      label: language === 'vi' ? 'Tổng quan' : 'Overview',
+                      href: basePath === '/admin' ? '/admin/dashboard' : basePath,
+                    },
+                    ...(groupForSection(section) === 'account'
+                      ? [{ label: language === 'vi' ? 'Tài khoản' : 'Account' }]
+                      : []),
                     {
                       label:
                         language === 'vi'
@@ -595,19 +721,29 @@ export function AdminDashboard({ section }: { section?: OverviewSection }) {
                           : overviewSections[section].en,
                     },
                   ]
-                : [{ label: 'Dashboard' }]
+                : [{ label: language === 'vi' ? 'Tổng quan' : 'Overview' }]
             }
           />
-          <HeaderSearch />
+          <HeaderSearch basePath={basePath} />
           <div className={styles.topRight}>
             <ThemeToggle />
             <LanguageToggle />
             <HeaderInboxNotifications />
-            <HeaderProfile />
+            <AdminSettings />
           </div>
         </header>
         {section ? (
-          <OverviewSectionPage section={section} />
+          section === 'profile' ? (
+            <Profile user={user} onAccountChange={(profile) => setAccountProfile(profile)} />
+          ) : section === 'security' && user ? (
+            <ChangePassword />
+          ) : section === 'sessions' && user ? (
+            <AccountSessions embedded />
+          ) : section === 'personal-collections' ? (
+            <PersonalCollections />
+          ) : (
+            <OverviewSectionPage section={section} basePath={basePath} />
+          )
         ) : (
           <div className={styles.content}>
             <p className={styles.preview}>
@@ -616,7 +752,11 @@ export function AdminDashboard({ section }: { section?: OverviewSection }) {
             <div className={styles.summary}>
               <section className={styles.welcome}>
                 <div>
-                  <h1>{t('Welcome Jonathan Deo')}</h1>
+                  <h1>
+                    {user
+                      ? `${language === 'vi' ? 'Chào mừng' : 'Welcome'} ${accountName}`
+                      : t('Welcome Jonathan Deo')}
+                  </h1>
                   <p>{t('Check all the statastics')}</p>
                   <div className={styles.welcomeMetrics}>
                     <div>
@@ -640,18 +780,18 @@ export function AdminDashboard({ section }: { section?: OverviewSection }) {
             <div className={styles.charts}>
               <Card title="Sales Profit" className={styles.salesCard}>
                 <div className={styles.tabs}>
-                  <button
+                  <Button
                     className={metric === 'Profit' ? styles.selected : ''}
                     onClick={() => setMetric('Profit')}
                   >
                     {t('Profit')}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     className={metric === 'Expenses' ? styles.selected : ''}
                     onClick={() => setMetric('Expenses')}
                   >
                     {t('Expenses')}
-                  </button>
+                  </Button>
                 </div>
                 <Graph />
                 <div className={styles.months}>
@@ -668,7 +808,7 @@ export function AdminDashboard({ section }: { section?: OverviewSection }) {
                     <strong>$38,496.00</strong>
                     <span>{t('Profit this year')}</span>
                   </div>
-                  <button disabled>{t('View Details')}</button>
+                  <Button disabled>{t('View Details')}</Button>
                 </div>
               </Card>
               <Card title="Product Sales">
@@ -809,9 +949,34 @@ export function AdminDashboard({ section }: { section?: OverviewSection }) {
           </div>
         )}
       </main>
-      <div className={styles.floating}>
-        <Icon name="settings" />
-      </div>
+      <Button
+        type="button"
+        className={styles.floating}
+        aria-label={language === 'vi' ? 'Lên đầu trang' : 'Back to top'}
+        title={language === 'vi' ? 'Lên đầu trang' : 'Back to top'}
+        onClick={() =>
+          window.scrollTo({
+            top: 0,
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+              ? 'instant'
+              : 'smooth',
+          })
+        }
+      >
+        <svg
+          aria-hidden="true"
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M12 19V5M5 12l7-7 7 7" />
+        </svg>
+      </Button>
     </div>
   );
 }
