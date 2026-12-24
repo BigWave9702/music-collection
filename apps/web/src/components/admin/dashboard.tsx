@@ -1,7 +1,7 @@
 'use client';
 import { Button } from '../ui/controls';
 
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import styles from './dashboard.module.css';
@@ -19,6 +19,8 @@ import { OverviewSectionPage } from './overview-section';
 import { PersonalCollections, Profile } from './profile';
 import { AccountSessions } from '../account-sessions';
 import { ChangePassword } from './change-password';
+import { RolesPage } from './roles-page';
+import { UsersPage } from './users-page';
 import { overviewSections, type OverviewSection } from './overview-sections';
 import { OverviewMenuIcon } from './overview-menu-icon';
 import { additionalGroups } from './additional-sections';
@@ -215,7 +217,11 @@ function Graph() {
 }
 const adminSectionPath = (basePath: string, id: string) =>
   basePath === '/admin'
-    ? `${basePath}/profile/${id === 'profile' ? 'info' : id}`
+    ? id === 'roles'
+      ? '/admin/roles'
+      : id === 'users-list'
+        ? '/admin/users'
+        : `${basePath}/profile/${id === 'profile' ? 'info' : id}`
     : `${basePath}/overview/${id}`;
 type MenuGroup = 'overview' | 'account' | 'community' | 'music' | 'commerce' | 'analytics';
 const groupForSection = (value?: OverviewSection): MenuGroup => {
@@ -237,14 +243,22 @@ const groupForSection = (value?: OverviewSection): MenuGroup => {
   return match ?? 'overview';
 };
 
+export const AccountProfileUpdateContext = createContext<
+  ((profile: { displayName: string; email: string; avatarUrl?: string | null }) => void) | null
+>(null);
+
 export function AdminDashboard({
   section,
   basePath = '/admin-preview',
   user,
+  children,
+  usersSubpage,
 }: {
   section?: OverviewSection;
   basePath?: string;
   user?: { displayName: string; email: string };
+  children?: ReactNode;
+  usersSubpage?: 'details' | 'edit';
 }) {
   const router = useRouter();
   const scrolled = useHeaderScrolled();
@@ -668,7 +682,7 @@ export function AdminDashboard({
         <Button
           ref={accountTrigger}
           type="button"
-          className={`${styles.accountButton} ${accountOpen ? styles.accountButtonActive : ''}`}
+          className={`${styles.accountButton} ${accountOpen ? styles.accountButtonActive : ''} ${section && groupForSection(section) === 'account' ? styles.accountButtonCurrent : ''}`}
           aria-label={language === 'vi' ? 'Mở menu tài khoản' : 'Open account menu'}
           aria-haspopup="true"
           aria-expanded={accountOpen}
@@ -719,7 +733,22 @@ export function AdminDashboard({
                         language === 'vi'
                           ? overviewSections[section].vi
                           : overviewSections[section].en,
+                      ...(usersSubpage ? { href: '/admin/users' } : {}),
                     },
+                    ...(usersSubpage
+                      ? [
+                          {
+                            label:
+                              usersSubpage === 'edit'
+                                ? language === 'vi'
+                                  ? 'Chỉnh sửa người dùng'
+                                  : 'Edit user'
+                                : language === 'vi'
+                                  ? 'Chi tiết người dùng'
+                                  : 'User details',
+                          },
+                        ]
+                      : []),
                   ]
                 : [{ label: language === 'vi' ? 'Tổng quan' : 'Overview' }]
             }
@@ -732,8 +761,20 @@ export function AdminDashboard({
             <AdminSettings />
           </div>
         </header>
-        {section ? (
-          section === 'profile' ? (
+        {children !== undefined ? (
+          <AccountProfileUpdateContext.Provider
+            value={(profile) => {
+              if (!user || profile.email === user.email) setAccountProfile(profile);
+            }}
+          >
+            {children}
+          </AccountProfileUpdateContext.Provider>
+        ) : section ? (
+          section === 'users-list' && user && basePath === '/admin' ? (
+            <UsersPage />
+          ) : section === 'roles' && user && basePath === '/admin' ? (
+            <RolesPage />
+          ) : section === 'profile' ? (
             <Profile user={user} onAccountChange={(profile) => setAccountProfile(profile)} />
           ) : section === 'security' && user ? (
             <ChangePassword />

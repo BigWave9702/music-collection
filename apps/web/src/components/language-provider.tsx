@@ -3,6 +3,7 @@ import { Button } from './ui/controls';
 
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import styles from './theme.module.css';
+import dropdownMotion from './ui/dropdown-motion.module.css';
 
 type Language = 'vi' | 'en';
 const translations: Record<string, string> = {
@@ -206,7 +207,7 @@ export function LanguageToggle() {
         <Flag language={language} />
       </Button>
       {open && (
-        <div className={styles.languageMenu}>
+        <div className={`${styles.languageMenu} ${dropdownMotion.rows}`}>
           {(['vi', 'en'] as const).map((option) => (
             <Button
               key={option}

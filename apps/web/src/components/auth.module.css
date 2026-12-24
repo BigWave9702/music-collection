@@ -325,18 +325,6 @@
   place-items: center;
   background: rgba(12, 21, 34, 0.45);
 }
-.loadingCard {
-  display: grid;
-  justify-items: center;
-  gap: 14px;
-  padding: 24px 32px;
-  border-radius: 14px;
-  background: var(--ui-surface);
-  color: var(--ui-text);
-  box-shadow: 0 12px 36px #0003;
-  font-size: 15px;
-  font-weight: 600;
-}
 .loadingSpinner {
   width: 36px;
   height: 36px;

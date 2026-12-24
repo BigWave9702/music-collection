@@ -1,0 +1,220 @@
+.root {
+  position: relative;
+  display: block;
+  min-width: 0;
+  width: 100%;
+  font-weight: 400;
+}
+.root .trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--ui-border);
+  border-radius: 999px;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.root .trigger svg {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  color: var(--ui-muted);
+}
+.root .trigger:hover:not(:disabled) {
+  border-color: var(--ui-primary);
+}
+.root .trigger:focus-visible {
+  outline: none;
+  border-color: var(--ui-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-primary) 20%, transparent);
+}
+.root .trigger[aria-invalid='true'] {
+  border-color: var(--ui-error);
+}
+.root .trigger:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.root .trigger[data-readonly='true'] {
+  opacity: 1;
+  cursor: default;
+}
+.placeholder {
+  color: var(--ui-muted);
+}
+.popover {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 8px);
+  left: 0;
+  display: block;
+  width: min(300px, calc(100vw - 32px));
+  padding: 12px;
+  border: 1px solid var(--ui-divider);
+  border-radius: 14px;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  box-shadow: 0 10px 30px #0002;
+  transform-origin: top left;
+  animation: enter 160ms ease-out;
+}
+.popover[data-above='true'] {
+  transform-origin: bottom left;
+  animation-name: enterAbove;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.monthYear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  gap: 3px;
+}
+.root .monthYear button[role='combobox'] {
+  width: auto;
+  height: 32px;
+  min-width: 0;
+  gap: 4px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.root .monthYear button[role='combobox']:hover {
+  background: var(--ui-raised);
+}
+.root .monthYear button[role='combobox']:focus-visible,
+.nav:focus-visible,
+.day:focus-visible,
+.clear:focus-visible {
+  outline: 2px solid var(--ui-primary);
+  outline-offset: 2px;
+}
+.nav {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ui-text);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.nav:hover {
+  background: var(--ui-raised);
+}
+.weekdays,
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+}
+.weekdays {
+  margin-bottom: 5px;
+  color: var(--ui-muted);
+  font-size: 12px;
+}
+.weekdays > span {
+  padding: 6px 0;
+}
+.grid {
+  display: grid;
+  gap: 3px;
+}
+.week {
+  align-items: center;
+}
+.day {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  max-width: 100%;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ui-text);
+  font: inherit;
+  cursor: pointer;
+}
+.day:hover:not(:disabled) {
+  background: var(--ui-raised);
+}
+.day.outside {
+  color: var(--ui-muted);
+}
+.day.today:not(.selected) {
+  box-shadow: inset 0 0 0 1px var(--ui-primary);
+}
+.day.selected,
+.day.selected:hover {
+  background: var(--ui-primary);
+  color: white;
+}
+.day:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.clear {
+  display: block;
+  margin: 8px 0 0 auto;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ui-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.clear:hover {
+  background: var(--ui-raised);
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes enterAbove {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .popover {
+    animation: none;
+  }
+}

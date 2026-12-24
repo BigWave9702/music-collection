@@ -1,5 +1,6 @@
 'use client';
 import { Input, Button, Select } from '../ui/controls';
+import { DatePicker } from '../ui/date-picker';
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -7,13 +8,14 @@ import { useLanguage } from '../language-provider';
 import styles from './profile.module.css';
 import { ProfileImageEditor } from './profile-image-editor';
 import { NotificationPreferences } from './notification-preferences';
+import { ContentSkeleton } from './content-skeleton';
+import { AddressPanel } from './address-panel';
 
 type ProfileData = {
   displayName: string;
   email: string;
   gender: string | null;
   dateOfBirth: string | null;
-  country: string | null;
   phone: string | null;
   socialUrl: string | null;
   avatarUrl?: string | null;
@@ -25,7 +27,6 @@ const sample: ProfileData = {
   email: 'jonathan@example.com',
   gender: null,
   dateOfBirth: null,
-  country: null,
   phone: null,
   socialUrl: null,
 };
@@ -102,10 +103,6 @@ export function Profile({
       setError('date');
       return;
     }
-    if (draft.country && !/^[A-Z]{2}$/.test(draft.country)) {
-      setError('country');
-      return;
-    }
     if (draft.phone && !/^\+?[0-9]{7,15}$/.test(draft.phone)) {
       setError('phone');
       return;
@@ -128,7 +125,6 @@ export function Profile({
           displayName: nameValue,
           gender: draft.gender,
           dateOfBirth: draft.dateOfBirth,
-          country: draft.country,
           phone: draft.phone,
           socialUrl: draft.socialUrl,
         }),
@@ -154,9 +150,6 @@ export function Profile({
   const errorText: Record<string, string> = {
     name: vi ? 'Họ và tên phải có từ 1 đến 100 ký tự.' : 'Name must be 1–100 characters.',
     date: vi ? 'Ngày sinh không hợp lệ.' : 'Invalid date of birth.',
-    country: vi
-      ? 'Nhập mã quốc gia gồm 2 chữ cái, ví dụ VN.'
-      : 'Use a two-letter country code, e.g. VN.',
     phone: vi
       ? 'Số điện thoại gồm 7–15 chữ số, có thể bắt đầu bằng +.'
       : 'Phone must contain 7–15 digits and may start with +.',
@@ -173,8 +166,9 @@ export function Profile({
     setDraft((current) => ({ ...current, ...value }));
     onAccountChange?.({ ...profile, ...value });
   };
+  if (loading) return <ContentSkeleton kind="profile" vi={vi} />;
   return (
-    <div className={styles.profile}>
+    <div className={styles.profile} data-profile-content>
       <ProfileImageEditor
         kind="banner"
         url={profile.bannerUrl}
@@ -183,32 +177,34 @@ export function Profile({
         onSaved={updateImages}
       />
       <div className={styles.content}>
-        <section className={styles.identity}>
-          <ProfileImageEditor
-            kind="avatar"
-            url={profile.avatarUrl}
-            initials={initials}
-            enabled={!!user && !loading && error !== 'load'}
-            vi={vi}
-            onSaved={updateImages}
-          />
-          <div className={styles.identityText}>
-            <h1>{name}</h1>
-            <p>
-              {user
-                ? vi
-                  ? 'Quản trị viên'
-                  : 'Administrator'
-                : vi
-                  ? 'Tài khoản mẫu'
-                  : 'Sample account'}
-            </p>
-          </div>
-        </section>
-        <div className={styles.columns}>
-          <section className={styles.column}>
+        <div className={styles.profileHeader}>
+          <section className={styles.identity}>
+            <ProfileImageEditor
+              kind="avatar"
+              url={profile.avatarUrl}
+              initials={initials}
+              enabled={!!user && !loading && error !== 'load'}
+              vi={vi}
+              onSaved={updateImages}
+            />
+            <div className={styles.identityText}>
+              <h1>{name}</h1>
+              <p>
+                {user
+                  ? vi
+                    ? 'Quản trị viên'
+                    : 'Administrator'
+                  : vi
+                    ? 'Tài khoản mẫu'
+                    : 'Sample account'}
+              </p>
+            </div>
+          </section>
+          <section className={styles.preferences}>
             <NotificationPreferences enabled={!!user} vi={vi} />
           </section>
+        </div>
+        <div className={styles.columns}>
           <section className={styles.column}>
             <div className={styles.heading}>
               <h2>{vi ? 'Thông tin hồ sơ' : 'Profile information'}</h2>
@@ -242,7 +238,7 @@ export function Profile({
                 {vi ? 'Đã cập nhật hồ sơ.' : 'Profile updated.'}
               </p>
             )}
-            <form onSubmit={save}>
+            <form id="profile-information-form" onSubmit={save}>
               <div className={styles.fields}>
                 <label>
                   {vi ? 'Họ và tên' : 'Full name'}
@@ -272,22 +268,11 @@ export function Profile({
                 </label>
                 <label>
                   {vi ? 'Ngày sinh' : 'Date of birth'}
-                  <Input
-                    type="date"
+                  <DatePicker
                     value={draft.dateOfBirth ?? ''}
                     disabled={!editing}
-                    onChange={(e) => set('dateOfBirth', e.target.value)}
+                    onChange={(value) => set('dateOfBirth', value)}
                     max={new Date().toISOString().slice(0, 10)}
-                  />
-                </label>
-                <label>
-                  {vi ? 'Quốc gia hoặc khu vực' : 'Country or region'}
-                  <Input
-                    value={draft.country ?? ''}
-                    placeholder="VN"
-                    disabled={!editing}
-                    maxLength={2}
-                    onChange={(e) => set('country', e.target.value.toUpperCase())}
                   />
                 </label>
                 <label>
@@ -330,6 +315,7 @@ export function Profile({
                 </div>
               )}
             </form>
+            {user && <AddressPanel vi={vi} />}
             {!user && (
               <p className={styles.note}>
                 {vi

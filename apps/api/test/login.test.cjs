@@ -37,7 +37,7 @@ function fakeDb() {
           rows.filter(
             (row) =>
               row.userId === where.userId &&
-              !row.revokedAt &&
+              (where.revokedAt !== null || !row.revokedAt) &&
               (!where.expiresAt || row.expiresAt > where.expiresAt.gt),
           ),
         updateMany: async ({ where, data }) => {
@@ -134,7 +134,7 @@ test('password change verifies the current password, updates the hash and revoke
   await assert.rejects(service.changePassword(current.token, 'anything', 'NewPassword2!'));
 });
 
-test('session list includes expired sessions for the owner but excludes revoked and other users sessions', async () => {
+test('session list includes expired and revoked sessions for the owner but excludes other users sessions', async () => {
   const { db, rows, userDb } = fakeDb();
   const service = new LoginService(db);
   const current = await service.login(userDb.email, 'correct password', false);
@@ -157,13 +157,19 @@ test('session list includes expired sessions for the owner but excludes revoked 
     revokedAt: null,
     expiresAt: new Date(Date.now() - 10000),
   });
+  rows.push({
+    id: 'revoked-and-expired',
+    userId: userDb.id,
+    revokedAt: new Date(),
+    expiresAt: new Date(Date.now() - 10000),
+  });
   const sessions = await service.sessions(current.token);
   assert.deepEqual(
     sessions.map((item) => item.status),
-    ['current', 'active', 'expired'],
+    ['current', 'active', 'expired', 'revoked', 'revoked'],
   );
   assert.equal(
-    sessions.some((item) => item.id === 'other-user' || item.id === 'revoked'),
+    sessions.some((item) => item.id === 'other-user'),
     false,
   );
   await service.revoke(current.token, 'expired');

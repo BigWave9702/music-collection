@@ -4,6 +4,7 @@ import { Input } from '../ui/controls';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import styles from './profile.module.css';
+import { ContentSkeleton } from './content-skeleton';
 
 type Key = 'emailOnFollow' | 'emailOnReply' | 'emailOnMention' | 'emailProductNews';
 type Preferences = Record<Key, boolean>;
@@ -85,22 +86,25 @@ export function NotificationPreferences({ enabled, vi }: { enabled: boolean; vi:
       label: vi ? 'Tin tức và cập nhật sản phẩm' : 'Product news and updates',
     },
   ];
+  if (loading) return <ContentSkeleton kind="preferences" vi={vi} />;
   return (
     <>
       <h2>{vi ? 'Cài đặt nền tảng' : 'Platform settings'}</h2>
       <h3>{vi ? 'THÔNG BÁO' : 'NOTIFICATIONS'}</h3>
-      {items.map((item) => (
-        <label className={styles.preference} key={item.key}>
-          <Input
-            type="checkbox"
-            role="switch"
-            checked={values[item.key]}
-            disabled={!enabled || loading || saving || error === 'load'}
-            onChange={(event) => void update(item.key, event.target.checked)}
-          />
-          <span>{item.label}</span>
-        </label>
-      ))}
+      <div className={styles.preferenceGrid}>
+        {items.map((item) => (
+          <label className={styles.preference} key={item.key}>
+            <Input
+              type="checkbox"
+              role="switch"
+              checked={values[item.key]}
+              disabled={!enabled || loading || saving || error === 'load'}
+              onChange={(event) => void update(item.key, event.target.checked)}
+            />
+            <span>{item.label}</span>
+          </label>
+        ))}
+      </div>
       {loading && (
         <p className={styles.note} role="status">
           {vi ? 'Đang tải cài đặt…' : 'Loading preferences…'}
@@ -132,7 +136,7 @@ export function NotificationPreferences({ enabled, vi }: { enabled: boolean; vi:
           {vi ? 'Tài khoản mẫu không thể chỉnh sửa.' : 'Preferences cannot be changed in preview.'}
         </p>
       )}
-      <p className={styles.note}>
+      <p className={styles.preferenceDescription}>
         {vi
           ? 'Các loại email này sẽ được gửi khi chức năng tương ứng được triển khai.'
           : 'These emails will be sent once the corresponding features are implemented.'}

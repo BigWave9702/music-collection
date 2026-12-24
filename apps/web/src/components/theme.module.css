@@ -18,7 +18,9 @@
   --ui-auth-bg: #182436;
   --ui-space: 16px;
   color-scheme: dark;
+  display: flow-root;
   min-height: 100vh;
+  background: var(--ui-background);
 }
 :global([data-theme='light']) .theme {
   --ui-background: #f6f8fb;

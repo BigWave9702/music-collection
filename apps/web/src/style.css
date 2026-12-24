@@ -1,5 +1,6 @@
 :root {
   --accent-base: #0288d1;
+  --ui-modal-close-font-size: 28px;
   font-family:
     Inter,
     ui-sans-serif,
@@ -9,7 +10,7 @@
     'Segoe UI',
     sans-serif;
   color: #f8f8fa;
-  background: #080808;
+  background: #0d1829;
   font-synthesis: none;
 }
 :root[data-accent='purple'] {
@@ -30,6 +31,7 @@
   --scrollbar-track: transparent;
 }
 :root[data-theme='light'] {
+  background: #f6f8fb;
   --scrollbar-thumb: #aab7c5;
   --scrollbar-hover: #7e90a4;
 }
@@ -77,6 +79,13 @@ body,
 body {
   margin: 0;
   min-width: 320px;
+}
+/* Default form labels follow the active theme; component styles can override them. */
+:where(label) {
+  color: var(--ui-label-color, var(--ui-text, currentColor));
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
 }
 button,
 input {
@@ -150,11 +159,6 @@ form {
   display: grid;
   gap: 8px;
   min-width: 0;
-}
-label {
-  color: #f5f5f7;
-  font-size: 14px;
-  font-weight: 500;
 }
 .input-wrap {
   position: relative;

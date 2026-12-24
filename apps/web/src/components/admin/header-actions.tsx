@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLanguage } from '../language-provider';
 import styles from './header-actions.module.css';
+import dropdownMotion from '../ui/dropdown-motion.module.css';
 import { additionalPages } from './additional-sections';
 
 const pages = [
@@ -104,6 +105,8 @@ export function HeaderSearch({ basePath = '/admin-preview' }: { basePath?: strin
     if (basePath === '/admin') {
       if (href === '/admin-preview') return '/admin/dashboard';
       if (href === '/admin-preview/overview/profile') return '/admin/profile/info';
+      if (href === '/admin-preview/overview/roles') return '/admin/roles';
+      if (href === '/admin-preview/overview/users-list') return '/admin/users';
       if (href.startsWith('/admin-preview/overview/'))
         return href.replace('/admin-preview/overview/', '/admin/profile/');
     }
@@ -258,7 +261,7 @@ export function HeaderInboxNotifications() {
               <p className={styles.demoNote}>
                 {language === 'vi' ? 'Dữ liệu minh họa' : 'Sample data'}
               </p>
-              <div className={styles.list}>
+              <div className={`${styles.list} ${dropdownMotion.rows}`}>
                 {(kind === 'mail' ? messages : notifications).map(
                   ([avatar, title, description, time], index) => (
                     <div className={styles.item} key={`${title}-${index}`}>

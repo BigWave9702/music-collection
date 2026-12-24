@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { createHash, randomBytes, scrypt as scryptCallback, timingSafeEqual } from 'crypto';
@@ -145,7 +146,7 @@ export class LoginService {
   async sessions(token?: string) {
     const { session, user } = await this.authenticate(token);
     const sessions = await this.db.authSession.findMany({
-      where: { userId: user.id, revokedAt: null },
+      where: { userId: user.id },
       orderBy: { createdAt: 'desc' },
       select: {
         id: true,
@@ -154,14 +155,20 @@ export class LoginService {
         createdAt: true,
         lastSeenAt: true,
         expiresAt: true,
+        revokedAt: true,
       },
     });
     const now = Date.now();
     return sessions.map((item) => ({
       ...item,
       current: item.id === session.id,
-      status:
-        item.expiresAt.getTime() <= now ? 'expired' : item.id === session.id ? 'current' : 'active',
+      status: item.revokedAt
+        ? 'revoked'
+        : item.expiresAt.getTime() <= now
+          ? 'expired'
+          : item.id === session.id
+            ? 'current'
+            : 'active',
     }));
   }
 
@@ -199,6 +206,36 @@ export class LoginService {
     await this.db.authSession.updateMany({
       where: { id, userId: user.id, revokedAt: null, expiresAt: { gt: new Date() } },
       data: { revokedAt: new Date() },
+    });
+  }
+
+  async deleteInactiveSession(token: string | undefined, id: string) {
+    const { user } = await this.authenticate(token);
+    const result = await this.db.authSession.deleteMany({
+      where: {
+        id,
+        userId: user.id,
+        OR: [{ revokedAt: { not: null } }, { revokedAt: null, expiresAt: { lte: new Date() } }],
+      },
+    });
+    if (result.count !== 1) throw new NotFoundException('Inactive session not found.');
+  }
+
+  async deleteInactiveSessions(token: string | undefined, ids: string[]) {
+    const { user } = await this.authenticate(token);
+    if (!ids.length || ids.length > 100 || new Set(ids).size !== ids.length)
+      throw new BadRequestException('Invalid session selection.');
+    return this.db.$transaction(async (tx) => {
+      const result = await tx.authSession.deleteMany({
+        where: {
+          id: { in: ids },
+          userId: user.id,
+          OR: [{ revokedAt: { not: null } }, { revokedAt: null, expiresAt: { lte: new Date() } }],
+        },
+      });
+      if (result.count !== ids.length)
+        throw new ConflictException('Some sessions are unavailable or still active.');
+      return result.count;
     });
   }
 

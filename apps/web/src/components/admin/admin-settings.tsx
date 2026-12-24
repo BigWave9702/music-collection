@@ -10,6 +10,7 @@ import {
   type SidebarColor,
 } from './admin-preferences';
 import styles from './admin-settings.module.css';
+import dropdownMotion from '../ui/dropdown-motion.module.css';
 
 export function AdminSettings() {
   const { language } = useLanguage();
@@ -66,7 +67,7 @@ export function AdminSettings() {
       </Button>
       {open && (
         <section
-          className={styles.panel}
+          className={`${styles.panel} ${dropdownMotion.panel} ${dropdownMotion.rows}`}
           aria-label={vi ? 'Cài đặt giao diện' : 'Display settings'}
         >
           <div className={styles.heading}>

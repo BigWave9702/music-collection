@@ -1,0 +1,53 @@
+.panel {
+  transform-origin: top right;
+  animation: panelEnter 160ms ease-out backwards;
+}
+
+.rows > * {
+  animation: rowEnter 180ms ease-out backwards;
+}
+.rows > :nth-child(2) {
+  animation-delay: 25ms;
+}
+.rows > :nth-child(3) {
+  animation-delay: 50ms;
+}
+.rows > :nth-child(4) {
+  animation-delay: 75ms;
+}
+.rows > :nth-child(5) {
+  animation-delay: 100ms;
+}
+.rows > :nth-child(6) {
+  animation-delay: 125ms;
+}
+.rows > :nth-child(n + 7) {
+  animation-delay: 150ms;
+}
+
+@keyframes panelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes rowEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .rows > * {
+    animation: none;
+  }
+}

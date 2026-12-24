@@ -263,6 +263,13 @@
   min-width: 0;
   background: var(--bg);
 }
+.main:has([data-profile-content]) {
+  display: flex;
+  flex-direction: column;
+}
+.main:has([data-profile-content]) > .topbar {
+  flex-shrink: 0;
+}
 .topbar {
   height: 80px;
   display: flex;
@@ -1047,7 +1054,8 @@
 }
 .accountButton:hover,
 .accountButton:focus-visible,
-.accountButtonActive {
+.accountButtonActive,
+.accountButtonCurrent {
   background: var(--ui-raised);
 }
 .accountButton:focus-visible {
@@ -1187,6 +1195,12 @@
   .accountFooter.accountSidebarToggled {
     width: 78px;
   }
+  .accountFooter.accountSidebarToggled .accountButton {
+    width: 54px;
+    height: 54px;
+    justify-content: center;
+    border-radius: 50%;
+  }
   .accountFooter.accountSidebarToggled .accountText,
   .accountFooter.accountSidebarToggled .accountArrow {
     display: none;
@@ -1195,6 +1209,12 @@
 @media (min-width: 601px) and (max-width: 1250px) {
   .accountFooter:not(.accountSidebarToggled) {
     width: 78px;
+  }
+  .accountFooter:not(.accountSidebarToggled) .accountButton {
+    width: 54px;
+    height: 54px;
+    justify-content: center;
+    border-radius: 50%;
   }
   .accountFooter:not(.accountSidebarToggled) .accountText,
   .accountFooter:not(.accountSidebarToggled) .accountArrow {

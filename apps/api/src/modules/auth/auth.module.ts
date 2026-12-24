@@ -8,6 +8,7 @@ import { PasswordRecoveryController } from './password-recovery.controller';
 import { PasswordRecoveryService } from './password-recovery.service';
 import { GoogleAuthController } from './google-auth.controller';
 import { GoogleAuthService } from './google-auth.service';
+import { SessionCleanupService } from './session-cleanup.service';
 
 @Module({
   imports: [InfrastructureModule],
@@ -17,7 +18,13 @@ import { GoogleAuthService } from './google-auth.service';
     PasswordRecoveryController,
     GoogleAuthController,
   ],
-  providers: [RegistrationService, LoginService, PasswordRecoveryService, GoogleAuthService],
-  exports: [LoginService],
+  providers: [
+    RegistrationService,
+    LoginService,
+    PasswordRecoveryService,
+    GoogleAuthService,
+    SessionCleanupService,
+  ],
+  exports: [LoginService, RegistrationService],
 })
 export class AuthModule {}

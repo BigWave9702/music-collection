@@ -7,7 +7,6 @@ type Update = {
   displayName?: string;
   gender?: string | null;
   dateOfBirth?: string | null;
-  country?: string | null;
   phone?: string | null;
   socialUrl?: string | null;
 };
@@ -30,7 +29,6 @@ const select = {
   email: true,
   gender: true,
   dateOfBirth: true,
-  country: true,
   phone: true,
   socialUrl: true,
   avatarUrl: true,

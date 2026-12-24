@@ -14,6 +14,11 @@ import { Throttle } from '@nestjs/throttler';
 import { ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
 import {
   IsBoolean,
+  IsArray,
+  ArrayNotEmpty,
+  ArrayMaxSize,
+  ArrayUnique,
+  IsUUID,
   IsEmail,
   IsOptional,
   IsString,
@@ -45,6 +50,15 @@ class ChangePasswordDto {
   @Matches(/[0-9]/)
   @Matches(/[\p{P}\p{S}]/u)
   newPassword!: string;
+}
+class DeleteSessionHistoryDto {
+  @ApiProperty({ type: [String], maxItems: 100 })
+  @IsArray()
+  @ArrayNotEmpty()
+  @ArrayMaxSize(100)
+  @ArrayUnique()
+  @IsUUID('4', { each: true })
+  ids!: string[];
 }
 const cookieName = 'mcollection_session';
 function tokenFrom(req: Request) {
@@ -136,6 +150,19 @@ export class LoginController {
     res.setHeader('Cache-Control', 'no-store');
     return { revokedCount };
   }
+  @Post('sessions/history/delete')
+  @ApiOperation({ summary: 'Permanently delete selected inactive sessions' })
+  async deleteSelectedHistory(
+    @Body() body: DeleteSessionHistoryDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    checkOrigin(req);
+    res.setHeader('Cache-Control', 'no-store');
+    return {
+      deletedCount: await this.loginService.deleteInactiveSessions(tokenFrom(req), body.ids),
+    };
+  }
   @Delete('sessions/:id')
   async revoke(
     @Param('id', new ParseUUIDPipe()) id: string,
@@ -146,5 +173,17 @@ export class LoginController {
     await this.loginService.revoke(tokenFrom(req), id);
     res.setHeader('Cache-Control', 'no-store');
     return { message: 'Session revoked' };
+  }
+  @Delete('sessions/:id/history')
+  @ApiOperation({ summary: 'Permanently delete an expired or revoked session' })
+  async deleteSessionHistory(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    checkOrigin(req);
+    await this.loginService.deleteInactiveSession(tokenFrom(req), id);
+    res.setHeader('Cache-Control', 'no-store');
+    return { message: 'Session history deleted' };
   }
 }

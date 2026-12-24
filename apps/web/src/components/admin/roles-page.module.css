@@ -1,0 +1,178 @@
+.content {
+  padding: 0 30px 36px;
+}
+.card {
+  padding: 28px;
+  border-radius: 14px;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+}
+.card h1 {
+  margin: 0;
+  font-size: 22px;
+}
+.description {
+  margin: 10px 0 24px !important;
+  color: var(--ui-muted);
+  line-height: 1.5;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.filters label {
+  display: grid;
+  gap: 6px;
+  min-width: 160px;
+  color: var(--ui-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.filters label:first-child {
+  flex: 0 1 250px;
+}
+.actions,
+.rowActions,
+.dialogActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.actions {
+  margin-left: auto;
+}
+.iconButton {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 8px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ui-text);
+  cursor: pointer;
+}
+.iconButton svg {
+  width: 20px;
+  height: 20px;
+}
+.iconButton:hover:not(:disabled) {
+  background: var(--ui-raised);
+}
+.iconButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.delete {
+  color: var(--ui-error);
+}
+.message {
+  color: var(--ui-error);
+  font-size: 13px;
+}
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #0b1421b3;
+}
+.dialog {
+  width: min(100%, 440px);
+  padding: 24px;
+  border-radius: 14px;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  box-shadow: 0 20px 50px #0005;
+}
+.dialog h2 {
+  margin: 0 0 20px;
+  font-size: 20px;
+}
+.dialog label {
+  display: grid;
+  gap: 8px;
+}
+.dialog label + label {
+  margin-top: 14px;
+}
+.dialog input {
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+}
+.dialog input:focus {
+  outline: 2px solid var(--ui-primary);
+  outline-offset: 1px;
+}
+.dialog p {
+  margin: 10px 0;
+  font-size: 13px;
+  color: var(--ui-muted);
+}
+.dialog .message {
+  color: var(--ui-error);
+}
+.dialogActions {
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+.search {
+  position: relative;
+  display: block;
+}
+.search input {
+  width: 100%;
+  height: 40px;
+  padding: 0 40px 0 14px;
+  border: 1px solid var(--ui-border);
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  font: inherit;
+  font-weight: 400;
+}
+.search input:focus {
+  outline: none;
+  border-color: var(--ui-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-primary) 20%, transparent);
+}
+.search svg {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  color: var(--ui-muted);
+  pointer-events: none;
+}
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  color: var(--ui-error);
+}
+@media (max-width: 700px) {
+  .content {
+    padding: 0 16px 24px;
+  }
+  .card {
+    padding: 20px;
+  }
+  .filters label:first-child {
+    flex: 1 1 100%;
+  }
+  .filters label {
+    flex: 1 1 140px;
+  }
+}

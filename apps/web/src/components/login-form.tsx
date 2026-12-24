@@ -180,11 +180,13 @@ export function LoginForm() {
         {t('New to MCollection?')} <Link href="/register">{t('Create an account')}</Link>
       </p>
       {busy && (
-        <div className={styles.loadingOverlay} role="status" aria-live="polite">
-          <div className={styles.loadingCard}>
-            <span className={styles.loadingSpinner} aria-hidden="true" />
-            <span>{language === 'vi' ? 'Đang đăng nhập…' : 'Signing in…'}</span>
-          </div>
+        <div
+          className={styles.loadingOverlay}
+          role="status"
+          aria-live="polite"
+          aria-label={language === 'vi' ? 'Đang đăng nhập' : 'Signing in'}
+        >
+          <span className={styles.loadingSpinner} aria-hidden="true" />
         </div>
       )}
     </AuthLayout>

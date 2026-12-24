@@ -39,7 +39,7 @@ import { LoginService } from '../auth/login.service';
 import { ProfileService } from './profile.service';
 import type { ProfileImageFile } from './profile.service';
 
-class UpdateProfileDto {
+export class UpdateProfileDto {
   @ApiPropertyOptional()
   @ValidateIf((_o, value) => value !== undefined)
   @IsString()
@@ -54,11 +54,6 @@ class UpdateProfileDto {
   @IsString()
   @Matches(/^\d{4}-\d{2}-\d{2}$/)
   dateOfBirth?: string | null;
-  @ApiPropertyOptional({ nullable: true, example: 'VN' })
-  @IsOptional()
-  @IsString()
-  @Matches(/^[A-Z]{2}$/)
-  country?: string | null;
   @ApiPropertyOptional({ nullable: true })
   @IsOptional()
   @IsString()

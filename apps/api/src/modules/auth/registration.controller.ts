@@ -4,7 +4,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { IsEmail, IsString, Length, Matches, MaxLength, MinLength } from 'class-validator';
 import { RegistrationService } from './registration.service';
 
-class RegisterDto {
+export class RegisterDto {
   @IsString() @Length(1, 100) displayName!: string;
   @IsEmail() @MaxLength(254) email!: string;
   @IsString()
@@ -17,10 +17,10 @@ class RegisterDto {
   @Matches(/[\p{P}\p{S}]/u)
   password!: string;
 }
-class RequestDto {
+export class RequestDto {
   @IsString() @Matches(/^[a-f0-9]{64}$/) registrationSecret!: string;
 }
-class VerifyDto extends RequestDto {
+export class VerifyDto extends RequestDto {
   @IsString() @Matches(/^\d{6}$/) code!: string;
 }
 

@@ -41,6 +41,7 @@ export function setupApp(app: INestApplication) {
       .setTitle('Music Collection API')
       .setDescription('Tài liệu API đang phát triển')
       .setVersion('0.1')
+      .addCookieAuth('mcollection_session', { type: 'apiKey', in: 'cookie' }, 'mcollection_session')
       .build();
     SwaggerModule.setup(SWAGGER_PATH, app, SwaggerModule.createDocument(app, config));
   }
