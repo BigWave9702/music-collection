@@ -13,7 +13,13 @@ export function UsersLayout({
 }) {
   const path = usePathname().replace(/\/$/, '');
   const usersSubpage =
-    path === '/admin/users' ? undefined : path.endsWith('/edit') ? 'edit' : 'details';
+    path === '/admin/users'
+      ? undefined
+      : path === '/admin/users/new'
+        ? 'create'
+        : path.endsWith('/edit')
+          ? 'edit'
+          : 'details';
   return (
     <AdminDashboard basePath="/admin" section="users-list" user={user} usersSubpage={usersSubpage}>
       {children}

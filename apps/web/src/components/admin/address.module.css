@@ -12,6 +12,51 @@
   color: var(--ui-muted);
   line-height: 1.5;
 }
+.addressList {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+.addressCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--ui-border);
+  border-radius: 12px;
+}
+.addressCard p {
+  margin: 6px 0 0;
+}
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.cardActions .editAddress {
+  color: var(--ui-primary);
+}
+.cardActions .deleteAddress,
+.cardActions .deleteAddress:hover:not(:disabled) {
+  color: var(--ui-error, #dc3545);
+}
+.cardActions .editAddress:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ui-primary) 12%, transparent);
+}
+.cardActions .deleteAddress:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ui-error, #dc3545) 12%, transparent);
+}
+.defaultBadge {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  color: var(--ui-primary);
+  background: color-mix(in srgb, var(--ui-primary) 12%, transparent);
+  font-size: 12px;
+}
 .fields {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -27,6 +72,11 @@
   font-weight: 600;
 }
 .fields label > span:has(> button[role='combobox']) {
+  width: 100%;
+}
+.accountInfoButton {
+  align-self: end;
+  min-height: 46px;
   width: 100%;
 }
 .streetField {
@@ -84,6 +134,20 @@
   justify-content: flex-end;
   gap: 8px;
   margin-top: 16px;
+}
+.addAddressWrapper {
+  display: inline-flex;
+}
+.addAddressSeparated {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ui-border);
+}
+.addAddressWrapper:has(button:disabled) {
+  cursor: not-allowed;
+}
+.addAddressWrapper button:disabled {
+  pointer-events: none;
 }
 .message {
   color: var(--ui-error) !important;

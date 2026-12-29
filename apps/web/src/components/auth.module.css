@@ -176,6 +176,11 @@
   border-color: var(--ui-primary);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-primary) 20%, transparent);
 }
+.field input:-webkit-autofill:focus {
+  -webkit-box-shadow:
+    0 0 0 1000px var(--ui-auth-bg) inset,
+    0 0 0 2px color-mix(in srgb, var(--ui-primary) 20%, transparent);
+}
 .field input[aria-invalid='true'] {
   border-color: #fa5c96;
 }

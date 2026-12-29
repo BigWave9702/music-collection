@@ -109,6 +109,7 @@ test('country and address are saved in one transaction', async () => {
   const operations = [];
   const tx = {
     user: { update: async ({ data }) => operations.push(['country', data.country]) },
+    $queryRaw: async () => [],
     $executeRaw: async () => operations.push(['address']),
   };
   const db = {
@@ -131,7 +132,39 @@ test('country and address are saved in one transaction', async () => {
     wardCode: '00001',
     streetAddress: '123 Street',
   });
-  assert.deepEqual(operations, [['begin'], ['country', 'VN'], ['address'], ['commit']]);
+  assert.deepEqual(operations, [['begin'], ['address'], ['country', 'VN'], ['commit']]);
+});
+
+test('address mutations enforce ownership and choose a replacement default', async () => {
+  const writes = [];
+  let rows = [
+    { id: 'first', isDefault: true, country: 'VN' },
+    { id: 'second', isDefault: false, country: 'VN' },
+  ];
+  const tx = {
+    $queryRaw: async (sql) => (sql.join('?').includes('FROM users') ? [] : rows),
+    $executeRaw: async (sql, ...args) => {
+      writes.push([sql.join('?'), args]);
+    },
+    user: { update: async () => {} },
+  };
+  const db = { $transaction: async (fn) => fn(tx), $queryRaw: async () => [] };
+  const service = new AddressService(db);
+  await assert.rejects(
+    service.remove('user', 'other-user-address'),
+    (error) => error.status === 404,
+  );
+  assert.equal(writes.length, 0);
+  await service.remove('user', 'first');
+  assert.equal(writes.length, 2);
+  assert.match(writes[0][0], /DELETE FROM user_addresses/);
+  assert.match(writes[1][0], /is_default = true/);
+  assert.ok(writes[1][1].includes('second'));
+  rows = [];
+  await assert.rejects(
+    service.setDefault('user', 'other-user-address'),
+    (error) => error.status === 404,
+  );
 });
 
 test('profile updates reject the country field', async () => {

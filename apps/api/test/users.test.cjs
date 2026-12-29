@@ -220,3 +220,65 @@ test('user profile update rejects password and other non-profile fields', async 
   );
   assert.equal((await pipe.transform({ displayName: 'Example' }, metadata)).displayName, 'Example');
 });
+
+test('admin address endpoints require authorization and use the requested user id', async () => {
+  const calls = [];
+  const users = {
+    get: async (id) => {
+      calls.push(['user', id]);
+      return { user: { id } };
+    },
+  };
+  const login = {
+    authenticate: async (token) => ({ user: { roles: token === 'admin' ? ['admin'] : ['user'] } }),
+  };
+  const addresses = {
+    list: async (id) => {
+      calls.push(['list', id]);
+      return { addresses: [] };
+    },
+    save: async (...args) => {
+      calls.push(['save', ...args]);
+      return { addresses: [] };
+    },
+    setDefault: async (...args) => {
+      calls.push(['default', ...args]);
+    },
+    remove: async (...args) => {
+      calls.push(['remove', ...args]);
+    },
+  };
+  const controller = new UsersController(users, login, {}, {}, addresses);
+  const origin = (process.env.CORS_ORIGINS ?? 'http://localhost:5173').split(',')[0].trim();
+  const admin = { headers: { origin, cookie: 'mcollection_session=admin' } };
+  const regular = { headers: { origin, cookie: 'mcollection_session=user' } };
+  const headers = {};
+  const res = {
+    setHeader: (key, value) => {
+      headers[key] = value;
+    },
+  };
+  await assert.rejects(
+    controller.listAddresses('target', regular, res),
+    (error) => error.status === 403,
+  );
+  await assert.rejects(
+    controller.createAddress('target', {}, { headers: { cookie: 'mcollection_session=admin' } }),
+    (error) => error.status === 403,
+  );
+  assert.equal(calls.length, 0);
+  await controller.listAddresses('target', admin, res);
+  assert.equal(headers['Cache-Control'], 'no-store');
+  await controller.updateAddress('target', 'address', { country: 'VN' }, admin);
+  await controller.setDefaultAddress('target', 'address', admin);
+  await controller.deleteAddress('target', 'address', admin);
+  assert.ok(
+    calls.some((call) => call[0] === 'save' && call[1] === 'target' && call[3] === 'address'),
+  );
+  assert.ok(
+    calls.some((call) => call[0] === 'default' && call[1] === 'target' && call[2] === 'address'),
+  );
+  assert.ok(
+    calls.some((call) => call[0] === 'remove' && call[1] === 'target' && call[2] === 'address'),
+  );
+});

@@ -7,6 +7,7 @@ import { Button, Input, Select } from '../ui/controls';
 import { DatePicker } from '../ui/date-picker';
 import { AccountProfileUpdateContext } from './dashboard';
 import { ContentSkeleton } from './content-skeleton';
+import { AddressPanel } from './address-panel';
 import styles from './user-details-page.module.css';
 
 type UserProfile = {
@@ -58,6 +59,7 @@ export function UserDetailsPage({
   const [draft, setDraft] = useState<Draft | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [addressEditing, setAddressEditing] = useState(false);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
   const detailPath = `/admin/users/${encodeURIComponent(id)}`;
@@ -99,7 +101,7 @@ export function UserDetailsPage({
   }
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!editing || !draft || !user || busy) return;
+    if (!editing || !draft || !user || busy || addressEditing) return;
     const name = draft.displayName.trim();
     if (!name || name.length > 100) {
       setError('name');
@@ -241,12 +243,62 @@ export function UserDetailsPage({
                 }).format(new Date(user.createdAt))}
               </div>
             </div>
+            <div className={styles.profileHeading}>
+              <h2>{vi ? 'Thông tin hồ sơ' : 'Profile information'}</h2>
+              <div className={styles.actions}>
+                {editing ? (
+                  <>
+                    <Button
+                      type="submit"
+                      form="user-profile-form"
+                      variant="primary"
+                      disabled={busy || addressEditing}
+                      aria-busy={busy}
+                    >
+                      {busy
+                        ? vi
+                          ? 'Đang lưu...'
+                          : 'Saving...'
+                        : vi
+                          ? 'Lưu thay đổi'
+                          : 'Save changes'}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() => router.push(detailPath)}
+                    >
+                      {vi ? 'Hủy' : 'Cancel'}
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => router.push(`${detailPath}/edit`)}
+                  >
+                    {vi ? 'Chỉnh sửa' : 'Edit'}
+                  </Button>
+                )}
+              </div>
+            </div>
+            <p className={styles.description}>
+              {vi
+                ? 'Thông tin tài khoản MCollection của người dùng.'
+                : 'The user’s MCollection account information.'}
+            </p>
             {showSaved && !editing && (
               <p className={styles.success} role="status">
                 {vi ? 'Đã cập nhật thông tin người dùng.' : 'User details updated.'}
               </p>
             )}
-            <form className={styles.form} onSubmit={(event) => void save(event)} noValidate>
+            <form
+              id="user-profile-form"
+              className={styles.form}
+              onSubmit={(event) => void save(event)}
+              noValidate
+            >
               <label>
                 {vi ? 'Họ và tên' : 'Full name'}
                 <Input
@@ -287,10 +339,6 @@ export function UserDetailsPage({
                 />
               </label>
               <label>
-                {vi ? 'Quốc gia hoặc khu vực' : 'Country or region'}
-                <Input value={draft.country} placeholder={empty} readOnly />
-              </label>
-              <label>
                 {vi ? 'Điện thoại' : 'Phone'}
                 <Input
                   type="tel"
@@ -320,38 +368,21 @@ export function UserDetailsPage({
                   {messages[error] ?? messages.save}
                 </p>
               )}
-              <div className={styles.actions}>
-                {editing ? (
-                  <>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={busy}
-                      onClick={() => router.push(detailPath)}
-                    >
-                      {vi ? 'Hủy' : 'Cancel'}
-                    </Button>
-                    <Button type="submit" variant="primary" disabled={busy} aria-busy={busy}>
-                      {busy
-                        ? vi
-                          ? 'Đang lưu...'
-                          : 'Saving...'
-                        : vi
-                          ? 'Lưu thay đổi'
-                          : 'Save changes'}
-                    </Button>
-                  </>
-                ) : (
-                  <Button
-                    type="button"
-                    variant="primary"
-                    onClick={() => router.push(`${detailPath}/edit`)}
-                  >
-                    {vi ? 'Chỉnh sửa' : 'Edit'}
-                  </Button>
-                )}
-              </div>
             </form>
+            {editing && addressEditing && (
+              <p className={styles.muted}>
+                {vi
+                  ? 'Hãy lưu hoặc hủy chỉnh sửa địa chỉ trước khi lưu hồ sơ.'
+                  : 'Save or cancel the address before saving the profile.'}
+              </p>
+            )}
+            <AddressPanel
+              vi={vi}
+              userId={id}
+              readOnly={!editing}
+              onEditingChange={setAddressEditing}
+              account={{ displayName: user.displayName, phone: user.phone }}
+            />
           </>
         )}
       </section>

@@ -1,6 +1,11 @@
 .input.input {
   border-radius: 999px !important;
 }
+.input:focus {
+  outline: none;
+  border-color: var(--ui-primary, #0288d1);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-primary, #0288d1) 20%, transparent);
+}
 .selectRoot {
   position: relative;
   display: inline-block;
@@ -27,7 +32,7 @@
   text-align: left;
   cursor: pointer;
 }
-.selectTrigger:focus-visible {
+.selectRoot .selectTrigger:focus:not(:disabled) {
   outline: none;
   border-color: var(--ui-primary);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-primary) 20%, transparent);

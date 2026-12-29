@@ -11,6 +11,6 @@ import { VietmapService } from './vietmap.service';
   imports: [AuthModule, InfrastructureModule],
   controllers: [ProfileController, AddressController],
   providers: [ProfileService, ProfileImageGuard, AddressService, VietmapService],
-  exports: [ProfileService],
+  exports: [ProfileService, AddressService],
 })
 export class ProfileModule {}

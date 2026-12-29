@@ -20,10 +20,6 @@ const pages = [
   ['Hồ sơ tài khoản / Profile', '/admin-preview/overview/profile'],
   ['Bảo mật tài khoản / Security', '/admin-preview/overview/security'],
   ['Phiên và thiết bị / Sessions', '/admin-preview/overview/sessions'],
-  [
-    'Dashboard xét duyệt / Applications dashboard',
-    '/admin-preview/overview/applications-dashboard',
-  ],
   ['Đơn nghệ sĩ / Artist applications', '/admin-preview/overview/artist-applications'],
   ['Đơn người bán / Seller applications', '/admin-preview/overview/seller-applications'],
 ];

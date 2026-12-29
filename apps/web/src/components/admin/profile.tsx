@@ -88,6 +88,7 @@ export function Profile({
     setDraft((current) => ({ ...current, [field]: value || null }));
   async function save(event: React.FormEvent) {
     event.preventDefault();
+    if (!editing || busy) return;
     setError('');
     setSuccess(false);
     const nameValue = draft.displayName?.trim() ?? '';
@@ -208,19 +209,49 @@ export function Profile({
           <section className={styles.column}>
             <div className={styles.heading}>
               <h2>{vi ? 'Thông tin hồ sơ' : 'Profile information'}</h2>
-              <Button
-                type="button"
-                disabled={!user || loading || editing || busy || error === 'load'}
-                onClick={() => {
-                  setDraft(profile);
-                  setEditing(true);
-                  setSuccess(false);
-                  setError('');
-                }}
-                aria-label={vi ? 'Chỉnh sửa hồ sơ' : 'Edit profile'}
-              >
-                ✎
-              </Button>
+              <div className={styles.actions}>
+                {editing ? (
+                  <>
+                    <Button
+                      key="save-profile"
+                      type="submit"
+                      variant="primary"
+                      form="profile-information-form"
+                      disabled={busy}
+                    >
+                      {busy ? (vi ? 'Đang lưu…' : 'Saving…') : vi ? 'Lưu thay đổi' : 'Save changes'}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() => {
+                        setDraft(profile);
+                        setEditing(false);
+                        setError('');
+                      }}
+                    >
+                      {vi ? 'Hủy' : 'Cancel'}
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    key="edit-profile"
+                    type="button"
+                    variant="outline"
+                    disabled={!user || loading || busy || error === 'load'}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      setDraft(profile);
+                      setEditing(true);
+                      setSuccess(false);
+                      setError('');
+                    }}
+                  >
+                    {vi ? 'Ch\u1ec9nh s\u1eeda' : 'Edit'}
+                  </Button>
+                )}
+              </div>
             </div>
             <p className={styles.description}>
               {vi
@@ -246,12 +277,18 @@ export function Profile({
                     value={draft.displayName ?? ''}
                     onChange={(e) => set('displayName', e.target.value)}
                     readOnly={!editing}
+                    className={!editing ? styles.readOnlyValue : undefined}
                     maxLength={100}
                   />
                 </label>
                 <label>
                   Email
-                  <Input type="email" value={draft.email} readOnly />
+                  <Input
+                    type="email"
+                    value={draft.email}
+                    readOnly
+                    className={styles.readOnlyValue}
+                  />
                 </label>
                 <label>
                   {vi ? 'Giới tính' : 'Gender'}
@@ -296,26 +333,13 @@ export function Profile({
                   />
                 </label>
               </div>
-              {editing && (
-                <div className={styles.actions}>
-                  <Button type="submit" disabled={busy}>
-                    {busy ? (vi ? 'Đang lưu…' : 'Saving…') : vi ? 'Lưu thay đổi' : 'Save changes'}
-                  </Button>
-                  <Button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => {
-                      setDraft(profile);
-                      setEditing(false);
-                      setError('');
-                    }}
-                  >
-                    {vi ? 'Hủy' : 'Cancel'}
-                  </Button>
-                </div>
-              )}
             </form>
-            {user && <AddressPanel vi={vi} />}
+            {user && (
+              <AddressPanel
+                vi={vi}
+                account={{ displayName: profile.displayName, phone: profile.phone }}
+              />
+            )}
             {!user && (
               <p className={styles.note}>
                 {vi

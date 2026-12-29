@@ -2,6 +2,7 @@ import {
   BadGatewayException,
   BadRequestException,
   Injectable,
+  NotFoundException,
   Logger,
   OnModuleDestroy,
   OnModuleInit,
@@ -13,6 +14,8 @@ type Unit = { code: string; name: string; type: string };
 type Listing = { data: Unit[]; metadata: { total: number; page: number; limit: number } };
 export type AddressInput = {
   country: string;
+  recipientName?: string | null;
+  recipientPhone?: string | null;
   provinceCode: string;
   wardCode: string;
   streetAddress: string;
@@ -78,21 +81,26 @@ export class AddressService implements OnModuleInit, OnModuleDestroy {
       throw new BadGatewayException('Administrative data unavailable');
     }
   }
+  async list(userId: string) {
+    const addresses = await this.db.$queryRaw<
+      Record<string, unknown>[]
+    >`SELECT id, country, recipient_name AS "recipientName", recipient_phone AS "recipientPhone", is_default AS "isDefault", province_code AS "provinceCode", province_name AS "provinceName", ward_code AS "wardCode", ward_name AS "wardName", street_address AS "streetAddress", CASE WHEN location_expires_at > NOW() THEN latitude ELSE NULL END AS latitude, CASE WHEN location_expires_at > NOW() THEN longitude ELSE NULL END AS longitude, CASE WHEN location_expires_at > NOW() THEN location_expires_at ELSE NULL END AS "locationExpiresAt" FROM user_addresses WHERE user_id = ${userId}::uuid ORDER BY is_default DESC, created_at ASC, id ASC`;
+    return { addresses };
+  }
   async get(userId: string) {
     const [user, rows] = await Promise.all([
       this.db.user.findUniqueOrThrow({ where: { id: userId }, select: { country: true } }),
       this.db.$queryRaw<
         Record<string, unknown>[]
-      >`SELECT province_code AS "provinceCode", province_name AS "provinceName", ward_code AS "wardCode", ward_name AS "wardName", street_address AS "streetAddress", CASE WHEN location_expires_at > NOW() THEN latitude ELSE NULL END AS latitude, CASE WHEN location_expires_at > NOW() THEN longitude ELSE NULL END AS longitude, CASE WHEN location_expires_at > NOW() THEN location_expires_at ELSE NULL END AS "locationExpiresAt" FROM user_addresses WHERE user_id = ${userId}::uuid`,
+      >`SELECT id, country, recipient_name AS "recipientName", recipient_phone AS "recipientPhone", is_default AS "isDefault", province_code AS "provinceCode", province_name AS "provinceName", ward_code AS "wardCode", ward_name AS "wardName", street_address AS "streetAddress", CASE WHEN location_expires_at > NOW() THEN latitude ELSE NULL END AS latitude, CASE WHEN location_expires_at > NOW() THEN longitude ELSE NULL END AS longitude, CASE WHEN location_expires_at > NOW() THEN location_expires_at ELSE NULL END AS "locationExpiresAt" FROM user_addresses WHERE user_id = ${userId}::uuid ORDER BY is_default DESC, created_at ASC LIMIT 1`,
     ]);
     return {
-      country: user.country,
-      address: rows[0] ? { ...rows[0], country: user.country } : null,
+      country: rows[0]?.country ?? user.country,
+      address: rows[0] ?? null,
     };
   }
-  async save(userId: string, input: AddressInput) {
-    if (typeof input.country !== 'string' || !/^[A-Z]{2}$/.test(input.country))
-      throw new BadRequestException('Invalid country');
+  async save(userId: string, input: AddressInput, addressId?: string, create = false) {
+    if (input.country !== 'VN') throw new BadRequestException('Invalid country');
     const [provinces, wards] = await Promise.all([this.units(), this.units(input.provinceCode)]);
     const province = provinces.find((item) => item.code === input.provinceCode);
     const ward = wards.find((item) => item.code === input.wardCode);
@@ -111,16 +119,58 @@ export class AddressService implements OnModuleInit, OnModuleDestroy {
     const provinceName = `${province.type} ${province.name}`;
     const wardName = `${ward.type} ${ward.name}`;
     await this.db.$transaction(async (tx) => {
-      await tx.user.update({ where: { id: userId }, data: { country: input.country } });
-      await tx.$executeRaw`INSERT INTO user_addresses (id, user_id, province_code, province_name, ward_code, ward_name, street_address, latitude, longitude, location_expires_at, updated_at) VALUES (${randomUUID()}::uuid, ${userId}::uuid, ${province.code}, ${provinceName}, ${ward.code}, ${wardName}, ${street}, ${lat}, ${lng}, ${expires}, NOW()) ON CONFLICT (user_id) DO UPDATE SET province_code = EXCLUDED.province_code, province_name = EXCLUDED.province_name, ward_code = EXCLUDED.ward_code, ward_name = EXCLUDED.ward_name, street_address = EXCLUDED.street_address, latitude = EXCLUDED.latitude, longitude = EXCLUDED.longitude, location_expires_at = CASE WHEN user_addresses.latitude IS NOT DISTINCT FROM EXCLUDED.latitude AND user_addresses.longitude IS NOT DISTINCT FROM EXCLUDED.longitude THEN user_addresses.location_expires_at ELSE EXCLUDED.location_expires_at END, updated_at = NOW()`;
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`;
+      const rows = await tx.$queryRaw<
+        { id: string; isDefault: boolean }[]
+      >`SELECT id, is_default AS "isDefault" FROM user_addresses WHERE user_id = ${userId}::uuid ORDER BY is_default DESC, created_at ASC`;
+      const existing = addressId
+        ? rows.find((row) => row.id === addressId)
+        : create
+          ? undefined
+          : rows[0];
+      if (addressId && !existing) throw new NotFoundException('Address not found');
+      const id = existing?.id ?? randomUUID();
+      const name = input.recipientName?.trim() || null;
+      const phone = input.recipientPhone?.trim() || null;
+      if (existing) {
+        await tx.$executeRaw`UPDATE user_addresses SET country = ${input.country}, recipient_name = ${name}, recipient_phone = ${phone}, province_code = ${province.code}, province_name = ${provinceName}, ward_code = ${ward.code}, ward_name = ${wardName}, street_address = ${street}, latitude = ${lat}, longitude = ${lng}, location_expires_at = CASE WHEN latitude IS NOT DISTINCT FROM ${lat} AND longitude IS NOT DISTINCT FROM ${lng} THEN location_expires_at ELSE ${expires} END, updated_at = NOW() WHERE id = ${id}::uuid AND user_id = ${userId}::uuid`;
+      } else {
+        await tx.$executeRaw`INSERT INTO user_addresses (id, user_id, country, recipient_name, recipient_phone, is_default, province_code, province_name, ward_code, ward_name, street_address, latitude, longitude, location_expires_at, updated_at) VALUES (${id}::uuid, ${userId}::uuid, ${input.country}, ${name}, ${phone}, ${rows.length === 0}, ${province.code}, ${provinceName}, ${ward.code}, ${wardName}, ${street}, ${lat}, ${lng}, ${expires}, NOW())`;
+      }
+      if (!rows.length || existing?.isDefault)
+        await tx.user.update({ where: { id: userId }, data: { country: input.country } });
     });
-    return this.get(userId);
+    return create || addressId ? this.list(userId) : this.get(userId);
   }
-  async remove(userId: string) {
+  async setDefault(userId: string, addressId: string) {
     await this.db.$transaction(async (tx) => {
-      await tx.$executeRaw`DELETE FROM user_addresses WHERE user_id = ${userId}::uuid`;
-      await tx.user.update({ where: { id: userId }, data: { country: null } });
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`;
+      const rows = await tx.$queryRaw<
+        { country: string }[]
+      >`SELECT country FROM user_addresses WHERE user_id = ${userId}::uuid AND id = ${addressId}::uuid`;
+      if (!rows.length) throw new NotFoundException('Address not found');
+      await tx.$executeRaw`UPDATE user_addresses SET is_default = false WHERE user_id = ${userId}::uuid AND is_default = true`;
+      await tx.$executeRaw`UPDATE user_addresses SET is_default = true WHERE user_id = ${userId}::uuid AND id = ${addressId}::uuid`;
+      await tx.user.update({ where: { id: userId }, data: { country: rows[0].country } });
     });
-    return { success: true };
+    return this.list(userId);
+  }
+  async remove(userId: string, addressId?: string) {
+    await this.db.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId}::uuid FOR UPDATE`;
+      const rows = await tx.$queryRaw<
+        { id: string; isDefault: boolean; country: string }[]
+      >`SELECT id, country, is_default AS "isDefault" FROM user_addresses WHERE user_id = ${userId}::uuid ORDER BY is_default DESC, created_at ASC`;
+      const target = addressId ? rows.find((row) => row.id === addressId) : rows[0];
+      if (!target) throw new NotFoundException('Address not found');
+      await tx.$executeRaw`DELETE FROM user_addresses WHERE user_id = ${userId}::uuid AND id = ${target.id}::uuid`;
+      if (target.isDefault) {
+        const next = rows.find((row) => row.id !== target.id);
+        if (next)
+          await tx.$executeRaw`UPDATE user_addresses SET is_default = true WHERE user_id = ${userId}::uuid AND id = ${next.id}::uuid`;
+        await tx.user.update({ where: { id: userId }, data: { country: next?.country ?? null } });
+      }
+    });
+    return addressId ? this.list(userId) : { success: true };
   }
 }

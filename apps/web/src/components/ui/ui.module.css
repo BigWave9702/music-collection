@@ -48,7 +48,7 @@
   cursor: not-allowed;
 }
 .button:focus-visible,
-.input:focus-visible,
+textarea.input:focus-visible,
 .choice input:focus-visible,
 .switch input:focus-visible {
   outline: 2px solid var(--ui-primary, #03a9f4);

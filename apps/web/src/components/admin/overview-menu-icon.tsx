@@ -17,12 +17,6 @@ export function OverviewMenuIcon({ name }: { name: OverviewSection | 'overview' 
         <rect x="14" y="14" width="7" height="7" rx="1.5" />
       </>
     ),
-    'applications-dashboard': (
-      <>
-        <rect x="5" y="4" width="14" height="17" rx="2" />
-        <path d="M9 4.5h6M9 10l2 2 4-4M9 16h6" />
-      </>
-    ),
     'users-dashboard': (
       <>
         <path d="M3 20h18M5 17v-5m5 5V7m5 10v-3m4 3V4" />
@@ -99,11 +93,6 @@ export function OverviewMenuIcon({ name }: { name: OverviewSection | 'overview' 
         <path d="m8 4-4 2-2 4 3 2 2-2v10h10V10l2 2 3-2-2-4-4-2c-1 2-7 2-8 0Z" />
       </>
     ),
-    'marketplace-dashboard': (
-      <>
-        <path d="M3 20h18M5 17v-6h4v6m3 0V8h4v9m3 0v-4h2v4" />
-      </>
-    ),
     stores: (
       <>
         <path d="M4 10v10h16V10M3 10l2-6h14l2 6c0 2-3 3-4 1-1 2-4 2-5 0-1 2-4 2-5 0-1 2-4 1-4-1ZM8 20v-6h5v6" />
@@ -113,12 +102,6 @@ export function OverviewMenuIcon({ name }: { name: OverviewSection | 'overview' 
       <>
         <rect x="4" y="4" width="16" height="16" rx="2" />
         <path d="M8 8h8M8 12h8M8 16h5" />
-      </>
-    ),
-    'collections-dashboard': (
-      <>
-        <path d="M4 6h16M5 10h14M6 14h12M7 18h10" />
-        <circle cx="12" cy="10" r="1" />
       </>
     ),
     'collection-items': (

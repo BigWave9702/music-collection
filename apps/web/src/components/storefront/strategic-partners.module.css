@@ -1,0 +1,190 @@
+.section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 96px 0 104px;
+  background-color: color-mix(in srgb, var(--release-previous-theme, #dd5575) 45%, #161d3a);
+  color: #fff4e8;
+}
+.content {
+  position: relative;
+  z-index: 1;
+}
+.eyebrow {
+  margin: 0 20px 12px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+.section h2 {
+  margin: 0 20px;
+  text-align: center;
+  font-size: clamp(34px, 4.2vw, 64px);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+}
+.note {
+  margin: 16px 20px 0;
+  color: rgb(255 255 255 / 72%);
+  text-align: center;
+  font-size: 13px;
+}
+.marquee {
+  overflow: hidden;
+  margin-top: 72px;
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+}
+.track {
+  display: flex;
+  width: max-content;
+  animation: partners-scroll 42s linear infinite;
+}
+.group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 54px;
+  padding-right: 54px;
+}
+.partner {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  color: rgb(255 255 255 / 90%);
+  white-space: nowrap;
+  font-size: clamp(14px, 1.15vw, 18px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.mark {
+  font-size: 26px;
+  line-height: 1;
+}
+.artistMarquee {
+  margin-top: 68px;
+}
+.reverse {
+  animation-direction: reverse;
+  animation-duration: 50s;
+}
+.artistMarquee .group {
+  gap: 22px;
+  padding-right: 22px;
+}
+.artist {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 76px;
+  padding: 7px 22px 7px 7px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 4%);
+  box-shadow:
+    0 4px 8px rgb(0 0 0 / 10%),
+    inset -1px -1px 5.8px rgb(139 139 139 / 23%);
+  backdrop-filter: blur(20px);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.artist::after {
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background:
+    conic-gradient(
+      from 90deg at 86% 55%,
+      transparent 0deg,
+      #35adcb 66deg,
+      transparent 179deg,
+      transparent 360deg
+    ),
+    linear-gradient(rgb(255 255 255 / 4%), rgb(255 255 255 / 4%));
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  content: '';
+  pointer-events: none;
+}
+.avatar {
+  width: 60px;
+  height: 60px;
+  flex: none;
+  border-radius: 50%;
+  background-image: url('/mock-release-covers.png');
+  background-size: 300% 300%;
+}
+.art0 {
+  background-position: 0% 0%;
+}
+.art1 {
+  background-position: 50% 0%;
+}
+.art2 {
+  background-position: 100% 0%;
+}
+.art3 {
+  background-position: 0% 50%;
+}
+.art4 {
+  background-position: 50% 50%;
+}
+.art5 {
+  background-position: 100% 50%;
+}
+.art6 {
+  background-position: 0% 100%;
+}
+.art7 {
+  background-position: 50% 100%;
+}
+.marquee:hover .track {
+  animation-play-state: paused;
+}
+@keyframes partners-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (max-width: 650px) {
+  .section {
+    padding: 64px 0 70px;
+  }
+  .marquee {
+    margin-top: 48px;
+  }
+  .artistMarquee {
+    margin-top: 42px;
+  }
+  .group {
+    gap: 30px;
+    padding-right: 30px;
+  }
+  .artist {
+    min-height: 64px;
+    font-size: 14px;
+  }
+  .avatar {
+    width: 48px;
+    height: 48px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+    mask-image: none;
+  }
+  .track {
+    animation: none;
+  }
+  .group[aria-hidden='true'] {
+    display: none;
+  }
+}

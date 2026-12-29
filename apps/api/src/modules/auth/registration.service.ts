@@ -4,7 +4,14 @@ import {
   Injectable,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { createHash, createHmac, randomBytes, randomInt, scrypt as scryptCallback } from 'crypto';
+import {
+  createHash,
+  createHmac,
+  randomBytes,
+  randomInt,
+  randomUUID,
+  scrypt as scryptCallback,
+} from 'crypto';
 import { promisify } from 'util';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
@@ -17,6 +24,23 @@ const keyFor = (secret: string) =>
 const mac = (secret: string, code: string) =>
   createHmac('sha256', secret).update(code).digest('hex');
 const code = () => randomInt(0, 1000000).toString().padStart(6, '0');
+type RegistrationDetails = {
+  gender?: string;
+  dateOfBirth?: string;
+  phone?: string;
+  socialUrl?: string;
+  address?: {
+    provinceCode: string;
+    provinceName: string;
+    wardCode: string;
+    wardName: string;
+    streetAddress: string;
+    recipientName: string | null;
+    recipientPhone: string | null;
+    latitude: number | null;
+    longitude: number | null;
+  };
+};
 
 @Injectable()
 export class RegistrationService {
@@ -26,7 +50,10 @@ export class RegistrationService {
     private readonly mail: MailService,
   ) {}
 
-  async register(input: { email: string; displayName: string; password: string }) {
+  async register(
+    input: { email: string; displayName: string; password: string },
+    details?: RegistrationDetails,
+  ) {
     const email = input.email.trim().toLowerCase();
     const displayName = input.displayName.trim();
     if (!displayName) throw new BadRequestException();
@@ -55,6 +82,7 @@ export class RegistrationService {
       expiresAt,
       resendAt: Date.now() + 60000,
       attempts: 0,
+      details: details ? JSON.stringify(details) : '',
     });
     await client.expire(key, 900);
     try {
@@ -110,7 +138,7 @@ export class RegistrationService {
       if tonumber(redis.call('HGET',KEYS[1],'verifyingUntil') or '0')>tonumber(ARGV[1]) then return false end
       if tonumber(redis.call('HGET',KEYS[1],'attempts'))>=3 then return false end
       if redis.call('HGET',KEYS[1],'codeMac')~=ARGV[2] then redis.call('HINCRBY',KEYS[1],'attempts',1); return false end
-      local data=redis.call('HMGET',KEYS[1],'email','displayName','passwordHash')
+      local data=redis.call('HMGET',KEYS[1],'email','displayName','passwordHash','details')
       redis.call('HSET',KEYS[1],'verifyingClaim',ARGV[3],'verifyingUntil',ARGV[4]); return data`,
       1,
       key,
@@ -119,20 +147,35 @@ export class RegistrationService {
       claim,
       Date.now() + 30000,
     );
-    if (!Array.isArray(result) || result.length !== 3) throw new BadRequestException();
-    const [email, displayName, passwordHash] = result as string[];
+    if (!Array.isArray(result) || (result.length !== 3 && result.length !== 4))
+      throw new BadRequestException();
+    const [email, displayName, passwordHash, serialized] = result as string[];
+    const details: RegistrationDetails = serialized ? JSON.parse(serialized) : {};
     try {
       await this.db.$transaction(async (tx) => {
         await tx.role.upsert({ where: { code: 'user' }, create: { code: 'user' }, update: {} });
-        await tx.user.create({
+        const user = await tx.user.create({
           data: {
             email,
             displayName,
             emailVerifiedAt: new Date(),
+            gender: details.gender ?? null,
+            dateOfBirth: details.dateOfBirth
+              ? new Date(`${details.dateOfBirth}T00:00:00.000Z`)
+              : null,
+            phone: details.phone ?? null,
+            socialUrl: details.socialUrl ?? null,
+            country: details.address ? 'VN' : null,
             identities: { create: { provider: 'PASSWORD', passwordHash } },
             roles: { create: { roleCode: 'user' } },
           },
         });
+        if (details.address) {
+          const a = details.address;
+          const expires =
+            a.latitude === null ? null : new Date(Date.now() + 29 * 24 * 60 * 60 * 1000);
+          await tx.$executeRaw`INSERT INTO user_addresses (id, user_id, country, recipient_name, recipient_phone, is_default, province_code, province_name, ward_code, ward_name, street_address, latitude, longitude, location_expires_at, updated_at) VALUES (${randomUUID()}::uuid, ${user.id}::uuid, ${'VN'}, ${a.recipientName}, ${a.recipientPhone}, true, ${a.provinceCode}, ${a.provinceName}, ${a.wardCode}, ${a.wardName}, ${a.streetAddress}, ${a.latitude}, ${a.longitude}, ${expires}, NOW())`;
+        }
       });
     } catch (error) {
       await client.eval(

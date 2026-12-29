@@ -30,7 +30,6 @@ export const additionalGroups = {
     en: 'Stores and listings',
     icon: 'bag',
     pages: [
-      ['marketplace-dashboard', 'Dashboard cửa hàng', 'Marketplace dashboard'],
       ['stores', 'Cửa hàng', 'Stores'],
       ['listings', 'Tin bán', 'Listings'],
     ],
@@ -40,7 +39,6 @@ export const additionalGroups = {
     en: 'Collections and reviews',
     icon: 'grid',
     pages: [
-      ['collections-dashboard', 'Dashboard bộ sưu tập', 'Collections dashboard'],
       ['collection-items', 'Bộ sưu tập', 'Collections'],
       ['wishlists', 'Danh sách mong muốn', 'Wishlists'],
       ['ratings', 'Đánh giá phát hành', 'Release ratings'],

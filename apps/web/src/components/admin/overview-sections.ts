@@ -10,14 +10,6 @@ export const overviewSections = {
     columns: [],
     columnsEn: [],
   },
-  'applications-dashboard': {
-    vi: 'Dashboard xét duyệt',
-    en: 'Applications dashboard',
-    description: 'Tổng quan hồ sơ nghệ sĩ và người bán.',
-    descriptionEn: 'Overview of artist and seller applications.',
-    columns: [],
-    columnsEn: [],
-  },
   'artist-applications': {
     vi: 'Đơn nghệ sĩ',
     en: 'Artist applications',

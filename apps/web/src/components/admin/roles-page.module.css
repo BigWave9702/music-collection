@@ -111,8 +111,9 @@
   color: var(--ui-text);
 }
 .dialog input:focus {
-  outline: 2px solid var(--ui-primary);
-  outline-offset: 1px;
+  outline: none;
+  border-color: var(--ui-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-primary) 20%, transparent);
 }
 .dialog p {
   margin: 10px 0;

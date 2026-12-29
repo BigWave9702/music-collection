@@ -6,6 +6,12 @@ import styles from './address.module.css';
 
 type Unit = { code: string; name: string; type: string };
 type Address = {
+  id?: string;
+  isDefault?: boolean;
+  provinceName?: string;
+  wardName?: string;
+  recipientName?: string;
+  recipientPhone?: string;
   country: string;
   provinceCode: string;
   wardCode: string;
@@ -24,7 +30,7 @@ const empty: Address = {
   longitude: null,
 };
 async function request(path: string, init?: RequestInit) {
-  const response = await fetch(`${base}/profile/${path}`, {
+  const response = await fetch(`${base}/${path.startsWith('users/') ? path : `profile/${path}`}`, {
     credentials: 'include',
     cache: 'no-store',
     ...init,
@@ -32,8 +38,22 @@ async function request(path: string, init?: RequestInit) {
   if (!response.ok) throw new Error('Request failed');
   return response.json();
 }
-export function AddressPanel({ vi }: { vi: boolean }) {
+export function AddressPanel({
+  vi,
+  account,
+  userId,
+  readOnly = false,
+  onEditingChange,
+}: {
+  vi: boolean;
+  account: { displayName: string; phone: string | null };
+  userId?: string;
+  readOnly?: boolean;
+  onEditingChange?: (editing: boolean) => void;
+}) {
+  const addressPath = userId ? `users/${encodeURIComponent(userId)}/addresses` : 'me/addresses';
   const [saved, setSaved] = useState<Address | null>(null);
+  const [addresses, setAddresses] = useState<Address[]>([]);
   const [savedCountry, setSavedCountry] = useState('VN');
   const [draft, setDraft] = useState<Address>(empty);
   const [provinces, setProvinces] = useState<Unit[]>([]);
@@ -47,16 +67,31 @@ export function AddressPanel({ vi }: { vi: boolean }) {
   const [notice, setNotice] = useState('');
   const [retry, setRetry] = useState(0);
   useEffect(() => {
+    onEditingChange?.(editing);
+    return () => onEditingChange?.(false);
+  }, [editing, onEditingChange]);
+  useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
     setError('');
     Promise.all([
-      request('me/address', { signal: controller.signal }),
-      request('address-units/provinces', { signal: controller.signal }),
+      request(addressPath, { signal: controller.signal }),
+      readOnly
+        ? Promise.resolve({ units: [] })
+        : request('address-units/provinces', { signal: controller.signal }).catch(() => {
+            if (!controller.signal.aborted)
+              setError(
+                vi
+                  ? 'Không thể tải danh mục tỉnh. Vui lòng thử lại để chỉnh sửa địa chỉ.'
+                  : 'Could not load provinces. Retry to edit addresses.',
+              );
+            return { units: [] };
+          }),
     ])
       .then(([address, units]) => {
-        const country = address.country ?? 'VN';
-        const savedAddress = address.address ? { ...address.address, country } : null;
+        const savedAddress = address.addresses[0] ?? null;
+        const country = savedAddress?.country ?? 'VN';
+        setAddresses(address.addresses);
         setSavedCountry(country);
         setSaved(savedAddress);
         setDraft(savedAddress ?? { ...empty, country });
@@ -74,9 +109,9 @@ export function AddressPanel({ vi }: { vi: boolean }) {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [vi, retry]);
+  }, [vi, retry, addressPath, readOnly]);
   useEffect(() => {
-    if (!draft.provinceCode) {
+    if (readOnly || !draft.provinceCode) {
       setWards([]);
       setLoadingWards(false);
       return;
@@ -96,7 +131,7 @@ export function AddressPanel({ vi }: { vi: boolean }) {
         if (!controller.signal.aborted) setLoadingWards(false);
       });
     return () => controller.abort();
-  }, [draft.provinceCode, vi, retry]);
+  }, [draft.provinceCode, vi, retry, readOnly]);
   const update = (changes: Partial<Address>) => {
     if ('provinceCode' in changes || 'wardCode' in changes) setShowMap(false);
     setDraft((current) => ({ ...current, ...changes }));
@@ -126,21 +161,27 @@ export function AddressPanel({ vi }: { vi: boolean }) {
     setBusy(true);
     setError('');
     try {
-      const result = await request('me/address', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          country: draft.country,
-          provinceCode: draft.provinceCode,
-          wardCode: draft.wardCode,
-          streetAddress: draft.streetAddress.trim(),
-          latitude: draft.latitude,
-          longitude: draft.longitude,
-        }),
-      });
-      setSavedCountry(result.country ?? 'VN');
-      setSaved(result.address);
-      setDraft(result.address);
+      const result = await request(
+        draft.id ? `${addressPath}/${encodeURIComponent(draft.id)}` : addressPath,
+        {
+          method: draft.id ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            country: draft.country,
+            recipientName: draft.recipientName?.trim() ?? '',
+            recipientPhone: draft.recipientPhone?.trim() ?? '',
+            provinceCode: draft.provinceCode,
+            wardCode: draft.wardCode,
+            streetAddress: draft.streetAddress.trim(),
+            latitude: draft.latitude,
+            longitude: draft.longitude,
+          }),
+        },
+      );
+      setAddresses(result.addresses);
+      setSavedCountry(result.addresses[0]?.country ?? 'VN');
+      setSaved(result.addresses[0] ?? null);
+      setDraft(result.addresses[0] ?? empty);
       setEditing(false);
       setShowMap(false);
       setNotice(vi ? 'Đã lưu địa chỉ.' : 'Address saved.');
@@ -154,11 +195,63 @@ export function AddressPanel({ vi }: { vi: boolean }) {
       setBusy(false);
     }
   };
+  const changeAddress = async (address: Address, action: 'default' | 'delete') => {
+    if (!address.id || busy) return;
+    if (
+      action === 'delete' &&
+      !window.confirm(vi ? 'Bạn muốn xóa địa chỉ này?' : 'Delete this address?')
+    )
+      return;
+    setBusy(true);
+    setError('');
+    try {
+      const result = await request(
+        `${addressPath}/${encodeURIComponent(address.id)}${action === 'default' ? '/default' : ''}`,
+        {
+          method: action === 'default' ? 'PUT' : 'DELETE',
+        },
+      );
+      setAddresses(result.addresses);
+      setSaved(result.addresses[0] ?? null);
+      setDraft(result.addresses[0] ?? empty);
+      setNotice(
+        action === 'default'
+          ? vi
+            ? 'Đã đổi địa chỉ mặc định.'
+            : 'Default address updated.'
+          : vi
+            ? 'Đã xóa địa chỉ.'
+            : 'Address deleted.',
+      );
+    } catch {
+      setError(
+        vi
+          ? 'Không thể cập nhật địa chỉ. Vui lòng thử lại.'
+          : 'Could not update the address. Please retry.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <section className={styles.section}>
-      <h2>{vi ? 'Địa chỉ của bạn' : 'Your address'}</h2>
+      <h2>
+        {userId
+          ? vi
+            ? 'Địa chỉ nhận hàng'
+            : 'Delivery addresses'
+          : vi
+            ? 'Địa chỉ của bạn'
+            : 'Your addresses'}
+      </h2>
       <p>
-        {vi ? 'Lưu một địa chỉ để sử dụng cho tài khoản.' : 'Save one address for your account.'}
+        {readOnly
+          ? vi
+            ? 'Các địa chỉ nhận hàng đã lưu.'
+            : 'Saved delivery addresses.'
+          : vi
+            ? 'Quản lý các địa chỉ nhận hàng và chọn địa chỉ mặc định.'
+            : 'Manage delivery addresses and choose a default.'}
       </p>
       {loading && <p role="status">{vi ? 'Đang tải địa chỉ…' : 'Loading address…'}</p>}
       {error && (
@@ -170,11 +263,117 @@ export function AddressPanel({ vi }: { vi: boolean }) {
         </p>
       )}
       {notice && <p role="status">{notice}</p>}
-      {!loading && provinces.length > 0 && (
+      {!loading && (
+        <>
+          <div className={styles.addressList}>
+            {addresses.map((address) => (
+              <div key={address.id} className={styles.addressCard}>
+                <div>
+                  <strong>{address.recipientName || (vi ? 'Người nhận' : 'Recipient')}</strong>
+                  {address.recipientPhone && <> · {address.recipientPhone}</>}
+                  {address.isDefault && (
+                    <span className={styles.defaultBadge}>{vi ? 'Mặc định' : 'Default'}</span>
+                  )}
+                  <p>
+                    {address.streetAddress}, {address.wardName}, {address.provinceName},{' '}
+                    {address.country === 'VN' ? (vi ? 'Việt Nam' : 'Vietnam') : address.country}
+                  </p>
+                </div>
+                {!readOnly && (
+                  <div className={styles.cardActions}>
+                    {!address.isDefault && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        disabled={busy || editing}
+                        onClick={() => void changeAddress(address, 'default')}
+                      >
+                        {vi ? 'Đặt mặc định' : 'Set default'}
+                      </Button>
+                    )}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className={styles.editAddress}
+                      disabled={busy || editing || !provinces.length}
+                      onClick={() => {
+                        setDraft(address);
+                        setEditing(true);
+                        setNotice('');
+                      }}
+                    >
+                      {vi ? 'Chỉnh sửa' : 'Edit'}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className={styles.deleteAddress}
+                      disabled={busy || editing}
+                      onClick={() => void changeAddress(address, 'delete')}
+                    >
+                      {vi ? 'Xóa' : 'Delete'}
+                    </Button>
+                  </div>
+                )}
+              </div>
+            ))}
+            {addresses.length === 0 && !error && (
+              <p>
+                {userId
+                  ? vi
+                    ? 'Người dùng chưa có địa chỉ nhận hàng.'
+                    : 'This user has no delivery addresses.'
+                  : vi
+                    ? 'Bạn chưa có địa chỉ nhận hàng.'
+                    : 'No delivery addresses yet.'}
+              </p>
+            )}
+          </div>
+        </>
+      )}
+      {!loading && editing && provinces.length > 0 && (
         <form onSubmit={submit}>
           <div className={styles.fields}>
             <label>
-              {vi ? 'Quốc gia hoặc khu vực' : 'Country or region'}
+              {vi ? 'Tên người nhận' : 'Recipient name'}
+              <Input
+                value={draft.recipientName ?? ''}
+                maxLength={120}
+                disabled={busy}
+                onChange={(event) => update({ recipientName: event.target.value })}
+              />
+            </label>
+            <label>
+              {vi ? 'Số điện thoại người nhận' : 'Recipient phone'}
+              <Input
+                value={draft.recipientPhone ?? ''}
+                maxLength={30}
+                disabled={busy}
+                onChange={(event) => update({ recipientPhone: event.target.value })}
+              />
+            </label>
+            <Button
+              type="button"
+              variant="outline"
+              className={styles.accountInfoButton}
+              disabled={busy}
+              onClick={() => {
+                update({
+                  recipientName: account.displayName,
+                  ...(account.phone ? { recipientPhone: account.phone } : {}),
+                });
+                if (!account.phone)
+                  setNotice(
+                    vi
+                      ? 'Tài khoản chưa có số điện thoại. Vui lòng nhập số điện thoại người nhận.'
+                      : 'Your account has no phone number. Please enter the recipient phone number.',
+                  );
+              }}
+            >
+              {vi ? 'Dùng thông tin tài khoản' : 'Use account information'}
+            </Button>
+            <label>
+              {vi ? 'Quốc gia' : 'Country'}
               <Select
                 value={draft.country}
                 disabled={!editing || busy}
@@ -259,27 +458,8 @@ export function AddressPanel({ vi }: { vi: boolean }) {
               </Button>
             </div>
           </div>
-          {draft.latitude !== null && draft.longitude !== null && (
-            <p>
-              {vi ? 'Đã chọn vị trí trên bản đồ.' : 'A map location is selected.'}{' '}
-              {draft.locationExpiresAt &&
-                `${vi ? 'Vị trí được lưu tạm đến' : 'Location stored until'} ${new Date(draft.locationExpiresAt).toLocaleDateString(vi ? 'vi-VN' : 'en-US')}.`}
-            </p>
-          )}
           {editing && (
             <>
-              {draft.latitude !== null && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => {
-                    setShowMap(false);
-                    update({ latitude: null, longitude: null, locationExpiresAt: null });
-                  }}
-                >
-                  {vi ? 'Bỏ vị trí' : 'Remove location'}
-                </Button>
-              )}
               {showMap && (
                 <AddressMapDialog
                   vi={vi}
@@ -289,8 +469,37 @@ export function AddressPanel({ vi }: { vi: boolean }) {
                       : null
                   }
                   onClose={() => setShowMap(false)}
-                  onConfirm={(point) => {
-                    update({ latitude: point.lat, longitude: point.lng, locationExpiresAt: null });
+                  onConfirm={(point, address) => {
+                    update({
+                      latitude: point.lat,
+                      longitude: point.lng,
+                      locationExpiresAt: null,
+                      ...(address?.streetAddress ? { streetAddress: address.streetAddress } : {}),
+                    });
+                    if (address) {
+                      const normalize = (value: string) =>
+                        value
+                          .normalize('NFD')
+                          .replace(/[\u0300-\u036f]/g, '')
+                          .toLowerCase()
+                          .replace(/đ/g, 'd')
+                          .replace(/^(tinh|thanh pho|phuong|xa|dac khu)\s+/, '')
+                          .trim();
+                      const province = provinces.find((item) => item.code === draft.provinceCode);
+                      const ward = wards.find((item) => item.code === draft.wardCode);
+                      if (
+                        (address.province &&
+                          province &&
+                          normalize(address.province) !== normalize(province.name)) ||
+                        (address.ward && ward && normalize(address.ward) !== normalize(ward.name))
+                      ) {
+                        setNotice(
+                          vi
+                            ? 'Vị trí trên bản đồ có thể không khớp với tỉnh hoặc phường đã chọn. Vui lòng kiểm tra trước khi lưu.'
+                            : 'The map location may not match the selected province or ward. Please check before saving.',
+                        );
+                      }
+                    }
                     setShowMap(false);
                   }}
                 />
@@ -306,7 +515,17 @@ export function AddressPanel({ vi }: { vi: boolean }) {
             {editing ? (
               <>
                 <Button type="submit" variant="primary" disabled={busy || loadingWards}>
-                  {busy ? (vi ? 'Đang lưu…' : 'Saving…') : vi ? 'Lưu địa chỉ' : 'Save address'}
+                  {busy
+                    ? vi
+                      ? 'Đang lưu…'
+                      : 'Saving…'
+                    : draft.id
+                      ? vi
+                        ? 'Lưu địa chỉ'
+                        : 'Save address'
+                      : vi
+                        ? 'Thêm địa chỉ'
+                        : 'Add address'}
                 </Button>
                 <Button
                   type="button"
@@ -344,6 +563,34 @@ export function AddressPanel({ vi }: { vi: boolean }) {
             )}
           </div>
         </form>
+      )}
+      {!readOnly && !loading && (!editing || draft.id) && (
+        <div className={`${styles.actions} ${editing ? styles.addAddressSeparated : ''}`}>
+          <span
+            className={styles.addAddressWrapper}
+            tabIndex={editing ? 0 : undefined}
+            title={
+              editing
+                ? vi
+                  ? 'Vui lòng lưu hoặc hủy địa chỉ đang chỉnh sửa trước.'
+                  : 'Save or cancel the current address first.'
+                : undefined
+            }
+          >
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy || editing || !provinces.length}
+              onClick={() => {
+                setDraft({ ...empty });
+                setEditing(true);
+                setNotice('');
+              }}
+            >
+              {vi ? 'Thêm địa chỉ' : 'Add address'}
+            </Button>
+          </span>
+        </div>
       )}
       <p className={styles.source}>
         {vi ? 'Nguồn dữ liệu hành chính: ' : 'Administrative data: '}

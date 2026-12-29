@@ -227,11 +227,7 @@ type MenuGroup = 'overview' | 'account' | 'community' | 'music' | 'commerce' | '
 const groupForSection = (value?: OverviewSection): MenuGroup => {
   if (value && ['profile', 'security', 'sessions', 'personal-collections'].includes(value))
     return 'account';
-  if (
-    value &&
-    ['applications-dashboard', 'artist-applications', 'seller-applications'].includes(value)
-  )
-    return 'community';
+  if (value && ['artist-applications', 'seller-applications'].includes(value)) return 'community';
   const match = (
     Object.entries(additionalGroups) as [
       keyof typeof additionalGroups,
@@ -258,7 +254,7 @@ export function AdminDashboard({
   basePath?: string;
   user?: { displayName: string; email: string };
   children?: ReactNode;
-  usersSubpage?: 'details' | 'edit';
+  usersSubpage?: 'details' | 'edit' | 'create';
 }) {
   const router = useRouter();
   const scrolled = useHeaderScrolled();
@@ -378,11 +374,7 @@ export function AdminDashboard({
           {
             vi: 'Xét duyệt nghệ sĩ và người bán',
             en: 'Artist and seller applications',
-            ids: [
-              'applications-dashboard',
-              'artist-applications',
-              'seller-applications',
-            ] as OverviewSection[],
+            ids: ['artist-applications', 'seller-applications'] as OverviewSection[],
             storage: 'mcollection-applications-menu',
           },
           {
@@ -739,13 +731,17 @@ export function AdminDashboard({
                       ? [
                           {
                             label:
-                              usersSubpage === 'edit'
+                              usersSubpage === 'create'
                                 ? language === 'vi'
-                                  ? 'Chỉnh sửa người dùng'
-                                  : 'Edit user'
-                                : language === 'vi'
-                                  ? 'Chi tiết người dùng'
-                                  : 'User details',
+                                  ? 'Thêm tài khoản'
+                                  : 'Add account'
+                                : usersSubpage === 'edit'
+                                  ? language === 'vi'
+                                    ? 'Chỉnh sửa người dùng'
+                                    : 'Edit user'
+                                  : language === 'vi'
+                                    ? 'Chi tiết người dùng'
+                                    : 'User details',
                           },
                         ]
                       : []),

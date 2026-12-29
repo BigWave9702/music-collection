@@ -21,35 +21,8 @@ export function OverviewSectionPage({
   const columns = vi ? item.columns : item.columnsEn;
   const rows = overviewMockRows[section] ?? [];
   const dashboardGroup = Object.values(additionalGroups).find(
-    (group) => group.pages[0][0] === section,
+    (group) => section.endsWith('-dashboard') && group.pages[0][0] === section,
   );
-  const applications = [
-    ...(overviewMockRows['artist-applications'] ?? []),
-    ...(overviewMockRows['seller-applications'] ?? []),
-  ];
-  const applicationStats = [
-    { vi: 'Tổng hồ sơ', en: 'Total applications', value: applications.length },
-    {
-      vi: 'Chờ duyệt',
-      en: 'Pending',
-      value: applications.filter((row) => row.tone === 'warning').length,
-    },
-    {
-      vi: 'Cần bổ sung',
-      en: 'Needs information',
-      value: applications.filter((row) => row.tone === 'info').length,
-    },
-    {
-      vi: 'Đã duyệt',
-      en: 'Approved',
-      value: applications.filter((row) => row.tone === 'success').length,
-    },
-    {
-      vi: 'Từ chối',
-      en: 'Rejected',
-      value: applications.filter((row) => row.tone === 'error').length,
-    },
-  ];
   return (
     <div className={styles.content}>
       <div className={styles.heading}>
@@ -116,28 +89,6 @@ export function OverviewSectionPage({
             <div>
               <strong>{vi ? 'Múi giờ (mẫu)' : 'Time zone (sample)'}</strong>
               <span>Asia/Ho_Chi_Minh (UTC+7)</span>
-            </div>
-          </div>
-        )}
-        {section === 'applications-dashboard' && (
-          <div className={styles.stats}>
-            {applicationStats.map((stat) => (
-              <div className={styles.stat} key={stat.en}>
-                <span>{vi ? stat.vi : stat.en}</span>
-                <strong>{stat.value}</strong>
-              </div>
-            ))}
-            <div className={styles.shortcuts}>
-              <Link
-                href={`${basePath}/${basePath === '/admin' ? 'profile' : 'overview'}/artist-applications`}
-              >
-                {vi ? 'Xem đơn nghệ sĩ' : 'View artist applications'} →
-              </Link>
-              <Link
-                href={`${basePath}/${basePath === '/admin' ? 'profile' : 'overview'}/seller-applications`}
-              >
-                {vi ? 'Xem đơn người bán' : 'View seller applications'} →
-              </Link>
             </div>
           </div>
         )}

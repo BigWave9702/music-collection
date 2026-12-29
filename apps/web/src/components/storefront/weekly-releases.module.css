@@ -1,0 +1,446 @@
+.section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 72px 0 44px;
+  background-color: color-mix(in srgb, var(--release-previous-theme, #dd5575) 68%, white);
+  color: #172338;
+}
+.section > :not([data-theme-wave]) {
+  position: relative;
+  z-index: 1;
+}
+.heading {
+  position: relative;
+  z-index: 1;
+  padding: 0 24px;
+  text-align: center;
+}
+.heading > span {
+  color: #24334a;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.heading h1 {
+  margin: 10px 0 6px;
+  color: #182436;
+  font-size: clamp(38px, 6vw, 88px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+.heading p {
+  margin: 0;
+  color: #334155;
+  font-size: clamp(14px, 1.1vw, 17px);
+}
+.carousel {
+  --center-width: min(45vw, 800px);
+  --half-center: min(22.5vw, 400px);
+  --side-width: min(14vw, 235px);
+  --half-side: min(7vw, 117.5px);
+  --gap: 20px;
+  position: relative;
+  width: 100%;
+  height: 440px;
+  margin-top: 46px;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+}
+.carousel[data-dragging='true'] {
+  cursor: grabbing;
+}
+.waveOrigin {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: var(--center-width);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.waveOrigin > span {
+  position: absolute;
+  top: 50%;
+  left: 9%;
+  width: 36%;
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+}
+.carousel:focus-visible {
+  outline: 2px solid var(--ui-primary, #008674);
+  outline-offset: -2px;
+}
+.card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--side-width);
+  height: 365px;
+  overflow: hidden;
+  border: 1px solid #1723381c;
+  border-radius: 20px;
+  background: var(--art-dark);
+  color: #fff;
+  opacity: 0;
+  transform: translate(calc(-50% + var(--shift, 0px) + var(--drag-x, 0px)), -50%);
+  transition:
+    transform 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 450ms ease,
+    box-shadow 450ms ease;
+}
+.carousel[data-dragging='true'] .card {
+  transition: none;
+}
+.card[data-slot='-1'] {
+  --shift: calc(0px - var(--half-center) - var(--gap) - var(--half-side));
+  opacity: 0.45;
+}
+.card[data-slot='1'] {
+  --shift: calc(var(--half-center) + var(--gap) + var(--half-side));
+  opacity: 0.45;
+}
+.card[data-slot='-2'] {
+  --shift: calc(
+    0px - var(--half-center) - var(--gap) - var(--gap) - var(--half-side) - var(--side-width)
+  );
+  opacity: 0.3;
+}
+.card[data-slot='2'] {
+  --shift: calc(
+    var(--half-center) + var(--gap) + var(--gap) + var(--half-side) + var(--side-width)
+  );
+  opacity: 0.3;
+}
+.card[data-slot='-3'],
+.card[data-slot='-4'],
+.card[data-slot='-5'] {
+  --shift: calc(
+    0px - var(--half-center) - var(--gap) - var(--gap) - var(--gap) - var(--half-side) -
+      var(--side-width) - var(--side-width)
+  );
+}
+.card[data-slot='3'],
+.card[data-slot='4'],
+.card[data-slot='5'] {
+  --shift: calc(
+    var(--half-center) + var(--gap) + var(--gap) + var(--gap) + var(--half-side) +
+      var(--side-width) + var(--side-width)
+  );
+}
+.card[data-slot='0'] {
+  --shift: 0px;
+  z-index: 2;
+  width: var(--center-width);
+  height: 440px;
+  border-color: #ffffff25;
+  opacity: 1;
+  box-shadow: 0 18px 45px #17233829;
+}
+.cardContent {
+  position: absolute;
+  inset: 0;
+}
+.card[data-slot='0'] .cardContent {
+  animation: revealFromCenter 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes revealFromCenter {
+  from {
+    opacity: 0.45;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.cardBackdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 80% 15%, var(--art-mid), transparent 45%),
+    linear-gradient(135deg, var(--art-dark), #161d3a 75%);
+}
+.cardCover {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 0;
+  transform: translateY(0);
+  transition:
+    top 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    left 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 650ms ease,
+    box-shadow 650ms ease;
+}
+.card[data-slot='0'] .cardCover {
+  top: 50%;
+  left: 9%;
+  width: 36%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  transform: translateY(-50%);
+  box-shadow: 0 14px 40px #07031273;
+}
+.featuredInfo {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  right: 8%;
+  left: 52%;
+  opacity: 0;
+  transform: translateY(calc(-50% + 12px));
+  transition:
+    opacity 260ms ease,
+    transform 450ms ease;
+  pointer-events: none;
+}
+.card[data-slot='0'] .featuredInfo {
+  opacity: 1;
+  transform: translateY(-50%);
+  transition-delay: 180ms;
+  pointer-events: auto;
+}
+.tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.rank,
+.category {
+  display: inline-flex;
+  align-items: center;
+  min-height: 35px;
+  padding: 5px 14px;
+  border: 1px solid #ffffff99;
+  border-radius: 30px;
+  font-size: 13px;
+}
+.rank {
+  background: #ffffff1a;
+  font-weight: 700;
+}
+.featuredInfo h2 {
+  margin: 25px 0 10px;
+  overflow-wrap: anywhere;
+  font-size: clamp(23px, 2vw, 34px);
+  line-height: 1.14;
+}
+.featuredInfo p {
+  margin: 0;
+  color: #e1dbe6;
+  font-size: 16px;
+  font-weight: 600;
+}
+.more {
+  margin-top: 24px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #f6dce9;
+  color: #281935;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: not-allowed;
+}
+.selectCard {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+}
+.carousel[data-dragging='true'] .selectCard {
+  cursor: grabbing;
+}
+.card:has(.selectCard:hover),
+.card:has(.selectCard:focus-visible) {
+  opacity: 0.8;
+}
+.selectCard:focus-visible {
+  outline: 3px solid var(--ui-primary, #008674);
+  outline-offset: -4px;
+}
+.previewRank {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  left: 16px;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+  text-shadow: 0 2px 8px #0009;
+  transition: opacity 200ms ease;
+}
+.card[data-slot='0'] .previewRank {
+  opacity: 0;
+}
+.cover {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  padding: 9%;
+  background: linear-gradient(145deg, var(--art-light), var(--art-mid) 45%, var(--art-dark));
+  color: #fff;
+  text-align: left;
+}
+.cover::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(0deg, #140e35d9, transparent 65%),
+    repeating-linear-gradient(125deg, transparent 0 25px, #ffffff0c 26px 28px);
+  content: '';
+}
+.coverOrbit {
+  position: absolute;
+  top: 12%;
+  right: -8%;
+  width: 80%;
+  aspect-ratio: 1;
+  border: 1px solid #ffffff7a;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 18px #ffffff13,
+    0 0 0 38px #ffffff10,
+    0 0 0 62px #ffffff09;
+}
+.coverMark {
+  position: absolute;
+  top: 9%;
+  left: 9%;
+  font-size: clamp(8px, 0.8vw, 11px);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+.coverTitle {
+  z-index: 1;
+  max-width: 95%;
+  overflow-wrap: anywhere;
+  font-size: clamp(17px, 2vw, 32px);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+}
+.coverArtist {
+  z-index: 1;
+  margin-top: 8px;
+  font-size: clamp(9px, 0.8vw, 12px);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (max-width: 1100px) {
+  .carousel {
+    --center-width: 58vw;
+    --half-center: 29vw;
+    --side-width: 18vw;
+    --half-side: 9vw;
+    height: 370px;
+  }
+  .card {
+    height: 300px;
+  }
+  .card[data-slot='0'] {
+    height: 370px;
+  }
+}
+@media (max-width: 650px) {
+  .section {
+    padding-top: 54px;
+  }
+  .carousel {
+    --center-width: 78vw;
+    --half-center: 39vw;
+    --side-width: 18vw;
+    --half-side: 9vw;
+    --gap: 10px;
+    height: 430px;
+    margin-top: 30px;
+  }
+  .card {
+    height: 260px;
+    border-radius: 12px;
+  }
+  .card[data-slot='0'] {
+    height: 430px;
+    border-radius: 20px;
+  }
+  .card[data-slot='0'] .cardCover {
+    top: 6%;
+    left: 24%;
+    width: 52%;
+    transform: none;
+  }
+  .featuredInfo {
+    top: 59%;
+    right: 8%;
+    left: 8%;
+    transform: translateY(12px);
+  }
+  .card[data-slot='0'] .featuredInfo {
+    transform: translateY(0);
+  }
+  .featuredInfo h2 {
+    margin-top: 14px;
+  }
+  .more {
+    margin-top: 16px;
+  }
+  .card:not([data-slot='0']) .coverTitle,
+  .card:not([data-slot='0']) .coverArtist,
+  .card:not([data-slot='0']) .coverMark {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .section,
+  .card,
+  .cardCover,
+  .featuredInfo,
+  .previewRank {
+    transition: none !important;
+  }
+  .card[data-slot='0'] .cardContent {
+    animation: none;
+  }
+}
+@media (max-width: 650px) {
+  .waveOrigin > span {
+    top: 6%;
+    left: 24%;
+    width: 52%;
+    transform: none;
+  }
+}

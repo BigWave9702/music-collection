@@ -725,29 +725,6 @@
   align-items: start;
   gap: 12px;
 }
-.heading button {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border-radius: 50%;
-  background: none;
-  border: 0;
-  color: var(--ui-muted);
-  font-size: 19px;
-  transition:
-    background-color 160ms ease,
-    color 160ms ease;
-}
-.heading button:hover:not(:disabled) {
-  background: var(--ui-raised);
-  color: var(--ui-primary);
-}
-.heading button:focus-visible {
-  outline: 2px solid var(--ui-primary);
-  outline-offset: 2px;
-}
 .description,
 .note,
 .collections p {
@@ -809,14 +786,15 @@
   font: inherit;
   font-weight: 400;
 }
-.fields input:not(:read-only):focus,
+.fields input:not(:disabled):focus,
 .fields select:not(:disabled):focus {
   outline: none;
   border-color: var(--ui-primary);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-primary) 20%, transparent);
 }
 .fields input:disabled,
-.fields select:disabled {
+.fields select:disabled,
+.fields input.readOnlyValue {
   color: var(--ui-muted);
   -webkit-text-fill-color: var(--ui-muted);
   opacity: 1;
@@ -840,43 +818,9 @@
 .actions {
   display: flex;
   gap: 10px;
-  margin-top: 22px;
-}
-.actions button {
-  border: 1px solid var(--ui-border);
-  border-radius: 8px;
-  padding: 10px 16px;
-  background: var(--ui-surface);
-  color: var(--ui-text);
-  cursor: pointer;
-}
-.actions button[type='submit'] {
-  background: var(--ui-primary);
-  color: white;
-  border-color: var(--ui-primary);
-}
-.actions button {
-  transition:
-    background-color 160ms ease,
-    color 160ms ease,
-    border-color 160ms ease,
-    filter 160ms ease;
-}
-.actions button:not([type='submit']):hover:not(:disabled) {
-  background: var(--ui-raised);
-  color: var(--ui-primary);
-  border-color: var(--ui-primary);
-}
-.actions button[type='submit']:hover:not(:disabled) {
-  filter: brightness(0.88);
-}
-.actions button:focus-visible {
-  outline: 2px solid var(--ui-primary);
-  outline-offset: 2px;
-}
-.actions button:disabled {
-  opacity: 0.6;
-  cursor: wait;
+  margin-top: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 .formError {
   color: var(--ui-error);

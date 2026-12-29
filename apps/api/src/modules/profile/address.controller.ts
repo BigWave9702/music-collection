@@ -5,6 +5,8 @@ import {
   ForbiddenException,
   Get,
   Param,
+  ParseUUIDPipe,
+  Post,
   Put,
   Query,
   Req,
@@ -27,8 +29,10 @@ import { LoginService } from '../auth/login.service';
 import { AddressService } from './address.service';
 import { VietmapService } from './vietmap.service';
 
-class AddressDto {
+export class AddressDto {
   @ApiProperty({ example: 'VN' }) @IsString() @Matches(/^[A-Z]{2}$/) country!: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(120) recipientName?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(30) recipientPhone?: string;
   @ApiProperty() @IsString() @Matches(/^\d{2}$/) provinceCode!: string;
   @ApiProperty() @IsString() @Matches(/^\d{5}$/) wardCode!: string;
   @ApiProperty() @IsString() @MinLength(1) @MaxLength(300) streetAddress!: string;
@@ -104,9 +108,51 @@ export class AddressController {
     res.setHeader('Cache-Control', 'no-store');
     return this.vietmap.place(id);
   }
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
+  @Get('address-search/reverse')
+  async reverse(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+    @Query('lat') lat: string,
+    @Query('lng') lng: string,
+  ) {
+    await this.user(req);
+    res.setHeader('Cache-Control', 'no-store');
+    return this.vietmap.reverse(lat, lng);
+  }
   @Get('me/address') async get(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     res.setHeader('Cache-Control', 'no-store');
     return this.addresses.get(await this.user(req));
+  }
+  @Get('me/addresses') async list(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    res.setHeader('Cache-Control', 'no-store');
+    return this.addresses.list(await this.user(req));
+  }
+  @Post('me/addresses') async create(@Req() req: Request, @Body() body: AddressDto) {
+    this.origin(req);
+    return this.addresses.save(await this.user(req), body, undefined, true);
+  }
+  @Put('me/addresses/:id') async update(
+    @Req() req: Request,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: AddressDto,
+  ) {
+    this.origin(req);
+    return this.addresses.save(await this.user(req), body, id);
+  }
+  @Put('me/addresses/:id/default') async setDefault(
+    @Req() req: Request,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    this.origin(req);
+    return this.addresses.setDefault(await this.user(req), id);
+  }
+  @Delete('me/addresses/:id') async deleteAddress(
+    @Req() req: Request,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    this.origin(req);
+    return this.addresses.remove(await this.user(req), id);
   }
   @Put('me/address') async save(@Req() req: Request, @Body() body: AddressDto) {
     this.origin(req);

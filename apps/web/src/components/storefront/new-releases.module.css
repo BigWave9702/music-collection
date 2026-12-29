@@ -1,0 +1,155 @@
+.section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 32px 30px 60px;
+  background-color: color-mix(in srgb, var(--release-previous-theme, #ed383d) 45%, #161d3a);
+}
+.section > :not([data-theme-wave]) {
+  position: relative;
+  z-index: 1;
+}
+.section h2 {
+  margin: 0 0 34px;
+  color: #fff4e8;
+  font-size: clamp(40px, 5vw, 76px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-align: center;
+  text-shadow: 0 4px 0 #0006;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-auto-rows: clamp(88px, 9.1vw, 180px);
+  grid-auto-flow: dense;
+  gap: 14px;
+  max-width: 1900px;
+  margin: 0 auto;
+}
+.tile {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: #8d344a;
+}
+.large {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+.art {
+  position: absolute;
+  inset: 0;
+  background-image: url('/mock-release-covers.png');
+  background-size: 300% 300%;
+  background-repeat: no-repeat;
+  transition:
+    filter 250ms ease,
+    transform 350ms ease;
+}
+.art0 {
+  background-position: 0% 0%;
+}
+.art1 {
+  background-position: 50% 0%;
+}
+.art2 {
+  background-position: 100% 0%;
+}
+.art3 {
+  background-position: 0% 50%;
+}
+.art4 {
+  background-position: 50% 50%;
+}
+.art5 {
+  background-position: 100% 50%;
+}
+.art6 {
+  background-position: 0% 100%;
+}
+.art7 {
+  background-position: 50% 100%;
+}
+.art8 {
+  background-position: 100% 100%;
+}
+.caption {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px;
+  background-color: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--release-theme, #ed383d) 28%, white) 88%,
+    transparent
+  );
+  color: #172338;
+  text-align: center;
+  opacity: 0;
+  transition:
+    opacity 220ms ease,
+    background-color 650ms ease;
+}
+.caption strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: clamp(12px, 1.05vw, 18px);
+  line-height: 1.2;
+}
+.caption span {
+  font-size: clamp(10px, 0.8vw, 13px);
+  font-weight: 600;
+}
+.tile:hover .art,
+.tile:focus-visible .art {
+  filter: blur(5px);
+  transform: scale(1.06);
+}
+.tile:hover .caption,
+.tile:focus-visible .caption {
+  opacity: 1;
+}
+.tile:focus-visible {
+  z-index: 1;
+  outline: 3px solid #fff;
+  outline-offset: -3px;
+}
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: calc((100vw - 90px) / 6);
+    gap: 8px;
+  }
+  .section {
+    padding-inline: 20px;
+  }
+}
+@media (max-width: 550px) {
+  .section {
+    padding: 32px 14px 40px;
+  }
+  .section h2 {
+    margin-bottom: 24px;
+  }
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: calc((100vw - 52px) / 4);
+  }
+  .tile:nth-last-child(-n + 2) {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .section,
+  .art,
+  .caption {
+    transition: none;
+  }
+}

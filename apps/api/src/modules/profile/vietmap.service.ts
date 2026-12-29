@@ -56,4 +56,37 @@ export class VietmapService {
       throw new BadGatewayException('Invalid place response');
     return { lat: result.lat, lng: result.lng };
   }
+
+  async reverse(latitude: string, longitude: string) {
+    const parseCoordinate = (value: string, limit: number) => {
+      if (typeof value !== 'string' || !/^-?\d+(?:\.\d+)?$/.test(value))
+        throw new BadRequestException('Invalid coordinates');
+      const number = Number(value);
+      if (!Number.isFinite(number) || Math.abs(number) > limit)
+        throw new BadRequestException('Invalid coordinates');
+      return number;
+    };
+    const lat = parseCoordinate(latitude, 90);
+    const lng = parseCoordinate(longitude, 180);
+    const result = await this.request('reverse', {
+      lat: String(lat),
+      lng: String(lng),
+      display_type: '1',
+    });
+    if (!Array.isArray(result)) throw new BadGatewayException('Invalid reverse geocoding response');
+    const item = result.find((value) => typeof value?.name === 'string' && value.name.trim());
+    if (!item) return { streetAddress: null, province: null, ward: null };
+    const boundaries = Array.isArray(item.boundaries) ? item.boundaries : [];
+    const boundary = (type: number) => {
+      const unit = boundaries.find(
+        (value: { type?: unknown; full_name?: unknown }) =>
+          value?.type === type && typeof value.full_name === 'string',
+      );
+      return typeof unit?.full_name === 'string' ? unit.full_name : null;
+    };
+    const streetAddress = item.name.trim();
+    if (streetAddress.length > 300)
+      throw new BadGatewayException('Invalid reverse geocoding response');
+    return { streetAddress, province: boundary(0), ward: boundary(2) };
+  }
 }

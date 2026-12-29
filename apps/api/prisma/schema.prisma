@@ -48,6 +48,10 @@ model User {
 model UserAddress {
   id String @id @default(uuid()) @db.Uuid
   userId String @map("user_id") @db.Uuid
+  country String @default("VN") @db.VarChar(2)
+  recipientName String? @map("recipient_name") @db.VarChar(120)
+  recipientPhone String? @map("recipient_phone") @db.VarChar(30)
+  isDefault Boolean @default(false) @map("is_default")
   provinceCode String @map("province_code") @db.VarChar(2)
   provinceName String @map("province_name") @db.VarChar(150)
   wardCode String @map("ward_code") @db.VarChar(5)
@@ -59,7 +63,7 @@ model UserAddress {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  @@unique([userId])
+  @@index([userId])
   @@map("user_addresses")
 }
 

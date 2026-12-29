@@ -6,7 +6,6 @@ import { useLanguage } from '../language-provider';
 import { Button, Input, Select } from '../ui/controls';
 import { DataTable, type Column } from '../ui/data-table';
 import { ContentSkeleton } from './content-skeleton';
-import { UserRegistrationDialog } from './user-registration-dialog';
 import styles from './roles-page.module.css';
 import userStyles from './users-page.module.css';
 
@@ -43,8 +42,6 @@ export function UsersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<'load' | 'forbidden' | null>(null);
   const [retry, setRetry] = useState(0);
-  const [addingUser, setAddingUser] = useState(false);
-  const [created, setCreated] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -310,26 +307,12 @@ export function UsersPage() {
             </Select>
           </label>
           <div className={styles.actions}>
-            <Button
-              type="button"
-              variant="primary"
-              onClick={() => {
-                setCreated(false);
-                setAddingUser(true);
-              }}
-            >
+            <Button type="button" variant="primary" onClick={() => router.push('/admin/users/new')}>
               <span aria-hidden="true">＋</span>
               {vi ? 'Thêm tài khoản' : 'Add account'}
             </Button>
           </div>
         </div>
-        {created && (
-          <p className={userStyles.success} role="status">
-            {vi
-              ? 'Tài khoản đã được xác minh và tạo thành công.'
-              : 'The account was verified and created successfully.'}
-          </p>
-        )}
         {rolesError && (
           <p className={styles.error} role="alert">
             {vi ? 'Không thể tải bộ lọc vai trò.' : 'Unable to load role filter.'}{' '}
@@ -388,21 +371,6 @@ export function UsersPage() {
               }}
             />
           </div>
-        )}
-        {addingUser && (
-          <UserRegistrationDialog
-            onClose={() => setAddingUser(false)}
-            onCreated={() => {
-              setAddingUser(false);
-              setCreated(true);
-              setSearch('');
-              setStatus('');
-              setRole('');
-              setSort({ key: 'createdAt', direction: 'desc' });
-              setPage(1);
-              setRetry((value) => value + 1);
-            }}
-          />
         )}
       </section>
     </div>
