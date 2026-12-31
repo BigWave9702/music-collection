@@ -1,0 +1,322 @@
+.section {
+  margin-top: 32px;
+}
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.heading h2 {
+  margin: 0;
+  font-size: 26px;
+}
+.heading h2 span {
+  color: #777;
+  font-size: 15px;
+  font-weight: 400;
+}
+.viewLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #666;
+  font-size: 14px;
+}
+.viewLabel select {
+  min-height: 40px;
+  padding: 0 30px 0 12px;
+  border: 1px solid #aaa;
+  border-radius: 5px;
+  background: #fff;
+  color: #171717;
+  font: inherit;
+}
+.form {
+  margin-top: 22px;
+}
+.form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 120px;
+  resize: vertical;
+  padding: 14px;
+  border: 1px solid #aaa;
+  border-radius: 5px;
+  background: #fff;
+  color: #171717;
+  font: inherit;
+  line-height: 1.5;
+}
+.formActions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 10px;
+}
+.formActions > button,
+.replyForm button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 5px;
+  background: #172338;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.formActions > button:disabled,
+.replyForm button:disabled {
+  background: #ddd;
+  color: #888;
+  cursor: not-allowed;
+}
+.help {
+  position: relative;
+  color: #1369a7;
+  font-size: 14px;
+}
+.help summary {
+  padding: 10px 0;
+  cursor: pointer;
+  list-style: none;
+}
+.help summary::-webkit-details-marker {
+  display: none;
+}
+.help p {
+  max-width: 300px;
+  margin: 0;
+  color: #666;
+  line-height: 1.5;
+  text-align: right;
+}
+.notice {
+  margin: 14px 0 18px;
+  color: #777;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.reviews {
+  display: grid;
+  gap: 14px;
+}
+.grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.list,
+.compact {
+  grid-template-columns: minmax(0, 1fr);
+}
+.card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+}
+.authorRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.avatar {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: #dce5e4;
+  color: #37645e;
+  font-weight: 700;
+}
+.authorRow strong {
+  display: block;
+  font-size: 15px;
+}
+.authorRow time {
+  display: block;
+  margin-top: 4px;
+  color: #777;
+  font-size: 12px;
+}
+.comment {
+  margin: 14px 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.actions button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.actions button:hover,
+.actions button[aria-pressed='true'] {
+  color: #008674;
+}
+.actions button span {
+  font-size: 18px;
+}
+.reply {
+  margin: 14px 0 0 52px;
+  padding: 10px 12px;
+  border-left: 2px solid #b2d6d0;
+  background: #f6f8f8;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.replyForm {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 0 52px;
+}
+.replyForm input {
+  box-sizing: border-box;
+  min-width: 0;
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #aaa;
+  border-radius: 5px;
+  background: #fff;
+  color: #171717;
+  font: inherit;
+}
+.compact .card {
+  padding: 12px 16px;
+}
+.compact .avatar {
+  width: 30px;
+  height: 30px;
+  font-size: 12px;
+}
+.compact .comment {
+  margin: 8px 0;
+  font-size: 14px;
+}
+.compact .authorRow time {
+  margin-top: 2px;
+}
+.showMore {
+  margin-top: 22px;
+  padding: 10px 18px;
+  border: 1px solid #aaa;
+  border-radius: 24px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.showMore:hover {
+  background: #eee;
+}
+.compact .card {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 16px;
+  row-gap: 8px;
+  align-items: start;
+}
+.compact .comment {
+  min-width: 0;
+  margin: 0;
+}
+.compact .actions {
+  grid-column: 1 / -1;
+}
+.compact .reply,
+.compact .replyForm {
+  grid-column: 2;
+}
+.compact .reply,
+.compact .replyForm {
+  margin-left: 0;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.section :is(button, input, textarea, select, summary):focus-visible {
+  outline: 2px solid #008674;
+  outline-offset: 2px;
+}
+:global([data-theme='dark']) .heading h2 span,
+:global([data-theme='dark']) .notice,
+:global([data-theme='dark']) .viewLabel,
+:global([data-theme='dark']) .authorRow time,
+:global([data-theme='dark']) .help p {
+  color: #bdbdbd;
+}
+:global([data-theme='dark']) .viewLabel select,
+:global([data-theme='dark']) .form textarea,
+:global([data-theme='dark']) .replyForm input {
+  background: #1f1f1f;
+  border-color: #555;
+  color: #f0f0f0;
+}
+:global([data-theme='dark']) .card {
+  background: #1f1f1f;
+  border-color: #393939;
+}
+:global([data-theme='dark']) .avatar {
+  background: #353535;
+  color: #dddddd;
+}
+:global([data-theme='dark']) .formActions > button:not(:disabled),
+:global([data-theme='dark']) .replyForm button:not(:disabled) {
+  background: #eee;
+  color: #171717;
+}
+:global([data-theme='dark']) .formActions > button:disabled,
+:global([data-theme='dark']) .replyForm button:disabled {
+  background: #363636;
+  color: #999;
+}
+:global([data-theme='dark']) .reply {
+  background: #292929;
+}
+:global([data-theme='dark']) .help {
+  color: #8dc6f0;
+}
+:global([data-theme='dark']) .showMore {
+  border-color: #666;
+}
+:global([data-theme='dark']) .showMore:hover {
+  background: #303030;
+}
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .card {
+    padding: 16px;
+  }
+  .reply,
+  .replyForm {
+    margin-left: 0;
+  }
+}
+@media (max-width: 480px) {
+  .compact .card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .compact .actions,
+  .compact .reply,
+  .compact .replyForm {
+    grid-column: 1;
+  }
+}

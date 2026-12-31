@@ -1,173 +1,16 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
+import { artists, artistSlug, releases } from './catalog-data';
+import { masterHref } from './master-data';
 import { useLanguage } from '../language-provider';
 import { filterGroups, getFilterValue, type FilterKey } from './release-filters';
 import { ReleaseSortMenu, type ReleaseSort } from './release-sort';
-import { ReleaseViewMenu, type ReleaseView } from './release-view-menu';
-import { ReleasePageSize } from './release-page-size';
+import { DisplayViewMenu, type DisplayView } from './display-view-menu';
+import { CatalogPagination } from './catalog-pagination';
 import styles from './release-catalog.module.css';
 
-type Release = {
-  title: string;
-  artist: string;
-  year: number;
-  format: string;
-  genre: string;
-  country: string;
-  art: number;
-};
-const releases: Release[] = [
-  {
-    title: 'After Hours',
-    artist: 'Nova',
-    year: 2026,
-    format: 'Vinyl',
-    genre: 'Pop',
-    country: 'Việt Nam',
-    art: 0,
-  },
-  {
-    title: 'Neon Bloom',
-    artist: 'Rei',
-    year: 2025,
-    format: 'CD',
-    genre: 'Electronic',
-    country: 'Việt Nam',
-    art: 1,
-  },
-  {
-    title: 'Motion',
-    artist: 'Juno',
-    year: 2026,
-    format: 'Vinyl',
-    genre: 'Hip Hop',
-    country: 'Việt Nam',
-    art: 2,
-  },
-  {
-    title: 'Soul Signal',
-    artist: 'Sol & The City',
-    year: 2024,
-    format: 'CD',
-    genre: 'Soul',
-    country: 'Việt Nam',
-    art: 3,
-  },
-  {
-    title: 'Echoes in Blue',
-    artist: 'The Haze',
-    year: 2025,
-    format: 'Cassette',
-    genre: 'Rock',
-    country: 'Anh',
-    art: 4,
-  },
-  {
-    title: 'Slow Waves',
-    artist: 'Minh An',
-    year: 2023,
-    format: 'Vinyl',
-    genre: 'Jazz',
-    country: 'Việt Nam',
-    art: 5,
-  },
-  {
-    title: 'Daydream',
-    artist: 'Lumi',
-    year: 2025,
-    format: 'CD',
-    genre: 'Pop',
-    country: 'Việt Nam',
-    art: 6,
-  },
-  {
-    title: 'Midnight Radio',
-    artist: 'Maya Lane',
-    year: 2024,
-    format: 'Vinyl',
-    genre: 'Hip Hop',
-    country: 'Mỹ',
-    art: 7,
-  },
-  {
-    title: 'Sunday Tape',
-    artist: 'Lofi Club',
-    year: 2022,
-    format: 'Cassette',
-    genre: 'Electronic',
-    country: 'Việt Nam',
-    art: 8,
-  },
-  {
-    title: 'City Lights',
-    artist: 'Orbit',
-    year: 2026,
-    format: 'CD',
-    genre: 'Hip Hop',
-    country: 'Hàn Quốc',
-    art: 1,
-  },
-  {
-    title: 'Dreamscape',
-    artist: 'Wave',
-    year: 2023,
-    format: 'Vinyl',
-    genre: 'Electronic',
-    country: 'Anh',
-    art: 4,
-  },
-  {
-    title: 'Golden Hour',
-    artist: 'Elio',
-    year: 2024,
-    format: 'CD',
-    genre: 'Jazz',
-    country: 'Mỹ',
-    art: 5,
-  },
-  {
-    title: 'Soft Focus',
-    artist: 'Lyra',
-    year: 2025,
-    format: 'Vinyl',
-    genre: 'Pop',
-    country: 'Hàn Quốc',
-    art: 8,
-  },
-  {
-    title: 'Late Night',
-    artist: 'Aeri',
-    year: 2022,
-    format: 'Cassette',
-    genre: 'Soul',
-    country: 'Việt Nam',
-    art: 3,
-  },
-  {
-    title: 'Echo Chamber',
-    artist: 'Aura',
-    year: 2021,
-    format: 'CD',
-    genre: 'Rock',
-    country: 'Mỹ',
-    art: 2,
-  },
-];
-const artists = Array.from(
-  new Map(
-    releases.map((release) => [
-      release.artist,
-      {
-        name: release.artist,
-        art: release.art,
-        country: release.country,
-        genre: release.genre,
-        releaseTitle: release.title,
-      },
-    ]),
-  ).values(),
-);
 const labels = [
   'Soundwave',
   'Lumi Music',
@@ -203,7 +46,7 @@ export function ReleaseCatalog() {
   const [facetSearch, setFacetSearch] = useState<Partial<Record<FilterKey, string>>>({});
   const [expandedFacets, setExpandedFacets] = useState<Partial<Record<FilterKey, boolean>>>({});
   const [sort, setSort] = useState<ReleaseSort>('trending');
-  const [view, setView] = useState<ReleaseView>('grid');
+  const [view, setView] = useState<DisplayView>('grid');
   const [pageSize, setPageSize] = useState(25);
   const [page, setPage] = useState(1);
   const [filtersOpen, setFiltersOpen] = useState(true);
@@ -241,13 +84,6 @@ export function ReleaseCatalog() {
   const visible = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
   const visibleArtists = sortedArtists.slice((currentPage - 1) * pageSize, currentPage * pageSize);
   const visibleLabels = sortedLabels.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-  const pageNumbers = Array.from(
-    new Set(
-      [1, 2, 3, 4, currentPage - 1, currentPage, currentPage + 1, totalPages].filter(
-        (number) => number >= 1 && number <= totalPages,
-      ),
-    ),
-  ).sort((a, b) => a - b);
   const selectedCount = Object.values(filters).reduce(
     (sum, values) => sum + (values?.length ?? 0),
     0,
@@ -492,7 +328,7 @@ export function ReleaseCatalog() {
                         setPage(1);
                       }}
                     />
-                    <ReleaseViewMenu value={view} onChange={setView} vi={vi} />
+                    <DisplayViewMenu value={view} onChange={setView} vi={vi} />
                   </div>
                   <div className={styles.resultCount} aria-live="polite">
                     {filtered.length
@@ -519,7 +355,16 @@ export function ReleaseCatalog() {
                               <tr key={release.title}>
                                 <td>{(currentPage - 1) * pageSize + index + 1}</td>
                                 <td>
-                                  <strong>{release.title}</strong>
+                                  <strong>
+                                    {activeTab === 'master' &&
+                                    masterHref(release.artist, release.title) ? (
+                                      <Link href={masterHref(release.artist, release.title)!}>
+                                        {release.title}
+                                      </Link>
+                                    ) : (
+                                      release.title
+                                    )}
+                                  </strong>
                                 </td>
                                 <td>{release.artist}</td>
                                 <td>{release.year}</td>
@@ -535,14 +380,35 @@ export function ReleaseCatalog() {
                           <article className={styles.card} key={release.title}>
                             <div className={styles.artFrame}>
                               <div
-                                className={`${styles.art} ${styles[`art${release.art}`]}`}
+                                className={`${styles.art} ${release.artist === 'Travis Scott' ? styles.missingArtwork : styles[`art${release.art}`]}`}
                                 role="img"
                                 aria-label={`${vi ? 'Ảnh minh họa cho' : 'Sample artwork for'} ${release.title}`}
-                              />
+                              >
+                                {release.coverUrl && (
+                                  <img
+                                    className={styles.coverPhoto}
+                                    src={release.coverUrl}
+                                    alt=""
+                                    loading="lazy"
+                                    onError={(event) => {
+                                      event.currentTarget.style.display = 'none';
+                                    }}
+                                  />
+                                )}
+                              </div>
                             </div>
                             <div className={styles.cardBody}>
                               <span className={styles.format}>{release.format}</span>
-                              <h2>{release.title}</h2>
+                              <h2>
+                                {activeTab === 'master' &&
+                                masterHref(release.artist, release.title) ? (
+                                  <Link href={masterHref(release.artist, release.title)!}>
+                                    {release.title}
+                                  </Link>
+                                ) : (
+                                  release.title
+                                )}
+                              </h2>
                               <p>{release.artist}</p>
                               <small>
                                 {release.year} · {release.country}
@@ -560,65 +426,17 @@ export function ReleaseCatalog() {
                       <p>{vi ? 'Hãy thử chọn bộ lọc khác.' : 'Try a different filter.'}</p>
                     </div>
                   )}
-                  <div className={styles.paginationBar}>
-                    <span className={styles.pageRange} aria-live="polite">
-                      {filtered.length
-                        ? `${(currentPage - 1) * pageSize + 1} – ${Math.min(currentPage * pageSize, filtered.length)} ${vi ? 'trong' : 'of'} ${filtered.length}`
-                        : `0 – 0 ${vi ? 'trong' : 'of'} 0`}
-                    </span>
-                    <nav
-                      className={styles.pagination}
-                      aria-label={vi ? 'Phân trang' : 'Pagination'}
-                    >
-                      <button
-                        type="button"
-                        className={styles.pageArrow}
-                        disabled={currentPage === 1}
-                        aria-label={vi ? 'Trang trước' : 'Previous page'}
-                        onClick={() => setPage(currentPage - 1)}
-                      >
-                        <svg aria-hidden="true" viewBox="0 0 24 24">
-                          <path d="m15 18-6-6 6-6" />
-                        </svg>
-                      </button>
-                      {pageNumbers.map((number, index) => (
-                        <span className={styles.pageItem} key={number}>
-                          {index > 0 && number - pageNumbers[index - 1] > 1 && (
-                            <span className={styles.ellipsis} aria-hidden="true">
-                              …
-                            </span>
-                          )}
-                          <button
-                            type="button"
-                            aria-label={`${vi ? 'Trang' : 'Page'} ${number}`}
-                            aria-current={currentPage === number ? 'page' : undefined}
-                            onClick={() => setPage(number)}
-                          >
-                            {number}
-                          </button>
-                        </span>
-                      ))}
-                      <button
-                        type="button"
-                        className={styles.pageArrow}
-                        disabled={currentPage === totalPages}
-                        aria-label={vi ? 'Trang tiếp' : 'Next page'}
-                        onClick={() => setPage(currentPage + 1)}
-                      >
-                        <svg aria-hidden="true" viewBox="0 0 24 24">
-                          <path d="m9 18 6-6-6-6" />
-                        </svg>
-                      </button>
-                    </nav>
-                    <ReleasePageSize
-                      value={pageSize}
-                      vi={vi}
-                      onChange={(value) => {
-                        setPageSize(value);
-                        setPage(1);
-                      }}
-                    />
-                  </div>
+                  <CatalogPagination
+                    total={resultTotal}
+                    page={currentPage}
+                    pageSize={pageSize}
+                    vi={vi}
+                    onPageChange={setPage}
+                    onPageSizeChange={(value) => {
+                      setPageSize(value);
+                      setPage(1);
+                    }}
+                  />
                 </div>
               </div>
             </>
@@ -639,7 +457,7 @@ export function ReleaseCatalog() {
                       setPage(1);
                     }}
                   />
-                  <ReleaseViewMenu value={view} onChange={setView} vi={vi} />
+                  <DisplayViewMenu value={view} onChange={setView} vi={vi} />
                 </div>
                 <div className={styles.resultCount} aria-live="polite">
                   {sortedArtists.length
@@ -663,7 +481,11 @@ export function ReleaseCatalog() {
                           <tr key={artist.name}>
                             <td>{(currentPage - 1) * pageSize + index + 1}</td>
                             <td>
-                              <strong>{artist.name}</strong>
+                              <strong>
+                                <Link href={`/artists/${artistSlug(artist.name)}`}>
+                                  {artist.name}
+                                </Link>
+                              </strong>
                             </td>
                             <td>{artist.country}</td>
                           </tr>
@@ -679,18 +501,23 @@ export function ReleaseCatalog() {
                   >
                     {visibleArtists.map((artist) => (
                       <article key={artist.name} className={`${styles.card} ${styles.artistCard}`}>
-                        <div className={styles.artFrame}>
+                        <Link
+                          href={`/artists/${artistSlug(artist.name)}`}
+                          className={styles.artFrame}
+                        >
                           <div
-                            className={`${styles.art} ${styles[`art${artist.art}`]}`}
+                            className={`${styles.art} ${artist.name === 'Travis Scott' ? styles.missingArtwork : styles[`art${artist.art}`]}`}
                             role="img"
                             aria-label={`${vi ? 'Ảnh minh họa cho' : 'Sample artwork for'} ${artist.name}`}
                           />
-                        </div>
+                        </Link>
                         <div className={styles.cardBody}>
                           {view === 'list' && (
                             <span className={styles.format}>{vi ? 'Nghệ sĩ' : 'Artist'}</span>
                           )}
-                          <h2>{artist.name}</h2>
+                          <h2>
+                            <Link href={`/artists/${artistSlug(artist.name)}`}>{artist.name}</Link>
+                          </h2>
                           {view === 'grid' ? (
                             <span className={styles.artistType}>{vi ? 'Nghệ sĩ' : 'Artist'}</span>
                           ) : (
@@ -705,62 +532,17 @@ export function ReleaseCatalog() {
                     ))}
                   </div>
                 )}
-                <div className={styles.paginationBar}>
-                  <span className={styles.pageRange} aria-live="polite">
-                    {sortedArtists.length
-                      ? `${(currentPage - 1) * pageSize + 1} – ${Math.min(currentPage * pageSize, sortedArtists.length)} ${vi ? 'trong' : 'of'} ${sortedArtists.length}`
-                      : `0 – 0 ${vi ? 'trong' : 'of'} 0`}
-                  </span>
-                  <nav className={styles.pagination} aria-label={vi ? 'Phân trang' : 'Pagination'}>
-                    <button
-                      type="button"
-                      className={styles.pageArrow}
-                      disabled={currentPage === 1}
-                      aria-label={vi ? 'Trang trước' : 'Previous page'}
-                      onClick={() => setPage(currentPage - 1)}
-                    >
-                      <svg aria-hidden="true" viewBox="0 0 24 24">
-                        <path d="m15 18-6-6 6-6" />
-                      </svg>
-                    </button>
-                    {pageNumbers.map((number, index) => (
-                      <span className={styles.pageItem} key={number}>
-                        {index > 0 && number - pageNumbers[index - 1] > 1 && (
-                          <span className={styles.ellipsis} aria-hidden="true">
-                            …
-                          </span>
-                        )}
-                        <button
-                          type="button"
-                          aria-label={`${vi ? 'Trang' : 'Page'} ${number}`}
-                          aria-current={currentPage === number ? 'page' : undefined}
-                          onClick={() => setPage(number)}
-                        >
-                          {number}
-                        </button>
-                      </span>
-                    ))}
-                    <button
-                      type="button"
-                      className={styles.pageArrow}
-                      disabled={currentPage === totalPages}
-                      aria-label={vi ? 'Trang tiếp' : 'Next page'}
-                      onClick={() => setPage(currentPage + 1)}
-                    >
-                      <svg aria-hidden="true" viewBox="0 0 24 24">
-                        <path d="m9 18 6-6-6-6" />
-                      </svg>
-                    </button>
-                  </nav>
-                  <ReleasePageSize
-                    value={pageSize}
-                    vi={vi}
-                    onChange={(value) => {
-                      setPageSize(value);
-                      setPage(1);
-                    }}
-                  />
-                </div>
+                <CatalogPagination
+                  total={resultTotal}
+                  page={currentPage}
+                  pageSize={pageSize}
+                  vi={vi}
+                  onPageChange={setPage}
+                  onPageSizeChange={(value) => {
+                    setPageSize(value);
+                    setPage(1);
+                  }}
+                />
               </div>
             </>
           ) : activeTab === 'label' ? (
@@ -780,7 +562,7 @@ export function ReleaseCatalog() {
                       setPage(1);
                     }}
                   />
-                  <ReleaseViewMenu value={view} onChange={setView} vi={vi} />
+                  <DisplayViewMenu value={view} onChange={setView} vi={vi} />
                 </div>
                 {view === 'compact' ? (
                   <div className={styles.compactWrap}>
@@ -843,62 +625,17 @@ export function ReleaseCatalog() {
                     ))}
                   </div>
                 )}
-                <div className={styles.paginationBar}>
-                  <span className={styles.pageRange} aria-live="polite">
-                    {filtered.length
-                      ? `${(currentPage - 1) * pageSize + 1} – ${Math.min(currentPage * pageSize, filtered.length)} ${vi ? 'trong' : 'of'} ${filtered.length}`
-                      : `0 – 0 ${vi ? 'trong' : 'of'} 0`}
-                  </span>
-                  <nav className={styles.pagination} aria-label={vi ? 'Phân trang' : 'Pagination'}>
-                    <button
-                      type="button"
-                      className={styles.pageArrow}
-                      disabled={currentPage === 1}
-                      aria-label={vi ? 'Trang trước' : 'Previous page'}
-                      onClick={() => setPage(currentPage - 1)}
-                    >
-                      <svg aria-hidden="true" viewBox="0 0 24 24">
-                        <path d="m15 18-6-6 6-6" />
-                      </svg>
-                    </button>
-                    {pageNumbers.map((number, index) => (
-                      <span className={styles.pageItem} key={number}>
-                        {index > 0 && number - pageNumbers[index - 1] > 1 && (
-                          <span className={styles.ellipsis} aria-hidden="true">
-                            …
-                          </span>
-                        )}
-                        <button
-                          type="button"
-                          aria-label={`${vi ? 'Trang' : 'Page'} ${number}`}
-                          aria-current={currentPage === number ? 'page' : undefined}
-                          onClick={() => setPage(number)}
-                        >
-                          {number}
-                        </button>
-                      </span>
-                    ))}
-                    <button
-                      type="button"
-                      className={styles.pageArrow}
-                      disabled={currentPage === totalPages}
-                      aria-label={vi ? 'Trang tiếp' : 'Next page'}
-                      onClick={() => setPage(currentPage + 1)}
-                    >
-                      <svg aria-hidden="true" viewBox="0 0 24 24">
-                        <path d="m9 18 6-6-6-6" />
-                      </svg>
-                    </button>
-                  </nav>
-                  <ReleasePageSize
-                    value={pageSize}
-                    vi={vi}
-                    onChange={(value) => {
-                      setPageSize(value);
-                      setPage(1);
-                    }}
-                  />
-                </div>
+                <CatalogPagination
+                  total={resultTotal}
+                  page={currentPage}
+                  pageSize={pageSize}
+                  vi={vi}
+                  onPageChange={setPage}
+                  onPageSizeChange={(value) => {
+                    setPageSize(value);
+                    setPage(1);
+                  }}
+                />
               </div>
             </>
           ) : null}

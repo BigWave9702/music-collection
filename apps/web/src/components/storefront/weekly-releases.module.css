@@ -17,19 +17,21 @@
   text-align: center;
 }
 .heading > span {
+  text-shadow: 0 4px 5px rgb(0 0 0 / 40%);
   color: #24334a;
-  font-size: 13px;
+  font-size: clamp(15px, 1.4vw, 20px);
   font-weight: 700;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
+  letter-spacing: normal;
 }
 .heading h1 {
+  text-shadow: 0 4px 5px rgb(0 0 0 / 40%);
+  font-family: 'Arial Black', Arial, sans-serif;
   margin: 10px 0 6px;
   color: #182436;
-  font-size: clamp(38px, 6vw, 88px);
+  font-size: clamp(38px, 4vw, 56px);
   font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.045em;
+  line-height: 1.2;
+  letter-spacing: normal;
 }
 .heading p {
   margin: 0;

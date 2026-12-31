@@ -190,11 +190,6 @@ export function WeeklyReleases({ onColorChange }: { onColorChange?: (color: stri
       <div className={styles.heading}>
         <span>{vi ? 'MCollection giới thiệu' : 'MCollection presents'}</span>
         <h1 id="weekly-releases-title">{vi ? 'Top 10 tuần này' : 'Top 10 this week'}</h1>
-        <p>
-          {vi
-            ? 'Những release nổi bật dành cho bộ sưu tập của bạn'
-            : 'Featured releases for your collection'}
-        </p>
       </div>
       <p id="weekly-carousel-instructions" className={styles.visuallyHidden}>
         {vi

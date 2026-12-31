@@ -1,9 +1,11 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { BrandMark } from '../brand-mark';
 import { LanguageToggle, useLanguage } from '../language-provider';
+import { ThemeToggle } from '../theme-provider';
 import { useHeaderScrolled } from '../admin/use-header-scrolled';
 import styles from './store-header.module.css';
 
@@ -76,8 +78,15 @@ function Chevron() {
   );
 }
 
-export function StoreHeader({ overlay = false }: { overlay?: boolean }) {
+export function StoreHeader({
+  overlay = false,
+  sticky = false,
+}: {
+  overlay?: boolean;
+  sticky?: boolean;
+}) {
   const { language } = useLanguage();
+  const pathname = usePathname();
   const scrolled = useHeaderScrolled();
   const navigationRef = useRef<HTMLElement>(null);
   const vi = language === 'vi';
@@ -105,7 +114,9 @@ export function StoreHeader({ overlay = false }: { overlay?: boolean }) {
     <header
       className={styles.header}
       data-overlay={overlay || undefined}
+      data-sticky={sticky || undefined}
       data-scrolled={scrolled || undefined}
+      data-home={pathname === '/' || undefined}
     >
       <div className={styles.topbar}>
         <Link
@@ -142,6 +153,7 @@ export function StoreHeader({ overlay = false }: { overlay?: boolean }) {
           </svg>
         </div>
         <div className={styles.accountActions}>
+          {pathname !== '/' && <ThemeToggle className={styles.themeToggle} />}
           <LanguageToggle />
           <button
             type="button"

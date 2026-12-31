@@ -1,14 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import styles from './release-catalog.module.css';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import styles from './display-view-menu.module.css';
 
-export type ReleaseView = 'grid' | 'list' | 'compact';
+export type DisplayView = 'grid' | 'list' | 'compact';
 
-function ViewIcon({ view }: { view: ReleaseView }) {
+function ViewIcon({ view }: { view: DisplayView }) {
   return (
     <svg
-      className={styles.viewIcon}
+      className={styles.icon}
       aria-hidden="true"
       viewBox="0 0 24 24"
       fill="none"
@@ -36,18 +36,19 @@ function ViewIcon({ view }: { view: ReleaseView }) {
   );
 }
 
-export function ReleaseViewMenu({
+export function DisplayViewMenu({
   value,
   onChange,
   vi,
 }: {
-  value: ReleaseView;
-  onChange: (view: ReleaseView) => void;
+  value: DisplayView;
+  onChange: (view: DisplayView) => void;
   vi: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
   useEffect(() => {
     if (!open) return;
     const outside = (event: PointerEvent) => {
@@ -66,7 +67,7 @@ export function ReleaseViewMenu({
       document.removeEventListener('keydown', escape);
     };
   }, [open]);
-  const label = (view: ReleaseView) =>
+  const label = (view: DisplayView) =>
     view === 'grid'
       ? vi
         ? 'Dạng lưới'
@@ -79,29 +80,26 @@ export function ReleaseViewMenu({
           ? 'Thu gọn'
           : 'Compact';
   return (
-    <div className={styles.viewDropdown} ref={root}>
+    <div className={styles.root} ref={root}>
       <button
         ref={trigger}
         type="button"
-        className={styles.viewTrigger}
+        className={styles.trigger}
         aria-expanded={open}
-        aria-controls="release-view-options"
+        aria-controls={menuId}
+        aria-label={`${vi ? 'Kiểu hiển thị' : 'Display mode'}: ${label(value)}`}
         onClick={() => setOpen(!open)}
       >
         <span>{label(value)}</span>
         <ViewIcon view={value} />
       </button>
       {open && (
-        <div
-          id="release-view-options"
-          className={`${styles.sortMenu} ${styles.viewMenu}`}
-          aria-label={vi ? 'Kiểu hiển thị' : 'Display mode'}
-        >
+        <div id={menuId} className={styles.menu} aria-label={vi ? 'Kiểu hiển thị' : 'Display mode'}>
           {(['grid', 'list', 'compact'] as const).map((option, index) => (
             <button
               key={option}
               type="button"
-              className={styles.viewOption}
+              className={styles.option}
               style={{ '--view-index': index } as CSSProperties}
               aria-pressed={value === option}
               onClick={() => {

@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { useLanguage } from '../language-provider';
 import styles from './store-footer.module.css';
 
@@ -73,12 +74,13 @@ const social = [
 ];
 
 export function StoreFooter() {
-  const { language, setLanguage } = useLanguage();
+  const pathname = usePathname();
+  const { language } = useLanguage();
   const vi = language === 'vi';
   const comingSoon = vi ? 'Tính năng đang được phát triển' : 'Coming soon';
 
   return (
-    <footer className={styles.footer}>
+    <footer className={styles.footer} data-home={pathname === '/' || undefined}>
       <div className={styles.content}>
         {columns.map((column) => (
           <section className={styles.column} key={column.en}>
@@ -113,27 +115,6 @@ export function StoreFooter() {
               </button>
             ))}
           </div>
-          <h2>
-            {vi ? 'Khám phá âm nhạc và cập nhật tin mới.' : 'Discover music and stay up to date.'}
-          </h2>
-          <label className={styles.visuallyHidden} htmlFor="newsletter-email">
-            {vi ? 'Địa chỉ email' : 'Email address'}
-          </label>
-          <input
-            id="newsletter-email"
-            type="email"
-            disabled
-            placeholder={vi ? 'Nhập địa chỉ email' : 'Enter email address'}
-            aria-describedby="newsletter-note"
-          />
-          <button className={styles.subscribe} type="button" disabled>
-            {vi ? 'Đăng ký nhận tin' : 'Sign Up'}
-          </button>
-          <p id="newsletter-note" className={styles.note}>
-            {vi
-              ? 'Tính năng đăng ký nhận tin đang được phát triển.'
-              : 'Newsletter signup is under development.'}
-          </p>
           <div className={styles.appBadges} aria-label={vi ? 'Ứng dụng di động' : 'Mobile apps'}>
             <button type="button" disabled title={comingSoon}>
               <span>{vi ? 'Tải trên' : 'Download on the'}</span>
@@ -155,17 +136,6 @@ export function StoreFooter() {
             </button>
           ))}
         </div>
-        <label className={styles.language}>
-          <span aria-hidden="true">🌐</span>
-          <span className={styles.visuallyHidden}>{vi ? 'Chọn ngôn ngữ' : 'Choose language'}</span>
-          <select
-            value={language}
-            onChange={(event) => setLanguage(event.target.value === 'en' ? 'en' : 'vi')}
-          >
-            <option value="vi">Tiếng Việt</option>
-            <option value="en">English</option>
-          </select>
-        </label>
       </div>
     </footer>
   );

@@ -18,19 +18,22 @@
   z-index: 1;
 }
 .eyebrow {
+  text-shadow: 0 4px 5px rgb(0 0 0 / 40%);
   margin: 0 0 18px;
   color: #83d4ce;
-  font-size: 12px;
+  font-size: clamp(15px, 1.4vw, 20px);
   font-weight: 800;
-  letter-spacing: 0.2em;
+  letter-spacing: normal;
 }
 .copy h2 {
+  text-shadow: 0 4px 5px rgb(0 0 0 / 40%);
+  font-family: 'Arial Black', Arial, sans-serif;
   max-width: 760px;
   margin: 0;
   font-size: clamp(34px, 3.4vw, 58px);
   font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.035em;
+  line-height: 1.2;
+  letter-spacing: normal;
 }
 .description {
   max-width: 700px;

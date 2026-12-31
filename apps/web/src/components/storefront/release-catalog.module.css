@@ -967,3 +967,119 @@
     animation: none;
   }
 }
+.card h2 a,
+.compactTable strong a {
+  color: inherit;
+  text-decoration: none;
+}
+.artistCard h2 a:hover,
+.compactTable strong a:hover {
+  color: #007c72;
+  text-decoration: underline;
+}
+.artistCard a.artFrame {
+  display: block;
+}
+.grid .missingArtwork,
+.list .missingArtwork {
+  background: #e9ebed;
+}
+.art .coverPhoto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+:global([data-theme='dark']) .page {
+  background: #121212;
+  color: #f0f0f0;
+}
+:global([data-theme='dark']) .heading,
+:global([data-theme='dark']) .tabs > button[aria-selected='true'],
+:global([data-theme='dark']) .card h2,
+:global([data-theme='dark']) .card p,
+:global([data-theme='dark']) .format,
+:global([data-theme='dark']) .showMore,
+:global([data-theme='dark']) .pageRange,
+:global([data-theme='dark']) .pagination button,
+:global([data-theme='dark']) .compactTable td strong,
+:global([data-theme='dark']) .list .artistCard .artistDescription,
+:global([data-theme='dark']) .list .artistCard .artistDescription:hover,
+:global([data-theme='dark']) .list .labelCard .labelDescription,
+:global([data-theme='dark']) .list .labelCard .labelDescription:hover {
+  color: #f0f0f0;
+}
+:global([data-theme='dark']) .tabs > button,
+:global([data-theme='dark']) .tabs small,
+:global([data-theme='dark']) .resultCount,
+:global([data-theme='dark']) .card small,
+:global([data-theme='dark']) .artistType,
+:global([data-theme='dark']) .options small,
+:global([data-theme='dark']) .compactTable td,
+:global([data-theme='dark']) .compactTable th {
+  color: #bdbdbd;
+}
+:global([data-theme='dark']) .tabs,
+:global([data-theme='dark']) .sidebar details,
+:global([data-theme='dark']) .filterHeading,
+:global([data-theme='dark']) .list .card,
+:global([data-theme='dark']) .compactTable th {
+  border-color: #393939;
+}
+:global([data-theme='dark']) .mockNotice {
+  background: #242424;
+  border-color: #4a4a4a;
+  color: #d2d2d2;
+}
+:global([data-theme='dark']) .toolbar button,
+:global([data-theme='dark']) .toolbar .sortTrigger,
+:global([data-theme='dark']) .pageSizeDropdown .sortTrigger,
+:global([data-theme='dark']) .facetSearch input,
+:global([data-theme='dark']) .sortMenu,
+:global([data-theme='dark']) .sortMenu .sortOption,
+:global([data-theme='dark']) .viewMenu .viewOption {
+  background: #1f1f1f;
+  color: #f0f0f0;
+  border-color: #555555;
+}
+:global([data-theme='dark']) .sortMenu .sortOption,
+:global([data-theme='dark']) .viewMenu .viewOption {
+  border-left-color: transparent;
+}
+:global([data-theme='dark']) .sortMenu .sortOption:not(:disabled):hover,
+:global([data-theme='dark']) .viewMenu .viewOption:hover,
+:global([data-theme='dark']) .toolbar button:hover,
+:global([data-theme='dark']) .pageSizeDropdown .sortTrigger:hover,
+:global([data-theme='dark']) .grid .artistCard:hover,
+:global([data-theme='dark']) .compactTable tbody tr:hover,
+:global([data-theme='dark']) .pagination button:hover:not(:disabled) {
+  background: #303030;
+}
+:global([data-theme='dark']) .sortMenu .sortOption[aria-pressed='true'],
+:global([data-theme='dark']) .viewMenu .viewOption[aria-pressed='true'],
+:global([data-theme='dark']) .pagination button[aria-current='page'] {
+  background: #454545;
+  border-left-color: #bdbdbd;
+}
+:global([data-theme='dark']) .sortMenu .sortOption:disabled {
+  color: #8f8f8f;
+}
+:global([data-theme='dark']) .facetSearch svg,
+:global([data-theme='dark']) .sortLabel,
+:global([data-theme='dark']) .chevron,
+:global([data-theme='dark']) .chevronOpen {
+  color: #bdbdbd;
+}
+:global([data-theme='dark']) .card h2:hover,
+:global([data-theme='dark']) .card p:hover,
+:global([data-theme='dark']) .artistCard h2 a:hover {
+  color: #7de1d0;
+}
+@media (max-width: 760px) {
+  :global([data-theme='dark']) .sidebar {
+    background: #1f1f1f;
+    border-color: #393939;
+  }
+}

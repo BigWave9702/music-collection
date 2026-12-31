@@ -12,12 +12,13 @@
 .section h2 {
   margin: 0 0 34px;
   color: #fff4e8;
-  font-size: clamp(40px, 5vw, 76px);
+  font-family: 'Arial Black', Arial, sans-serif;
+  font-size: clamp(38px, 4vw, 56px);
   font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.045em;
+  line-height: 1.2;
+  letter-spacing: normal;
   text-align: center;
-  text-shadow: 0 4px 0 #0006;
+  text-shadow: 0 4px 5px rgb(0 0 0 / 40%);
 }
 .grid {
   display: grid;

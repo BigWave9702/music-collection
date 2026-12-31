@@ -1,0 +1,156 @@
+.section {
+  box-sizing: border-box;
+  max-width: 1440px;
+  margin: 0 auto 80px;
+  padding: 20px;
+  border-radius: 4px;
+  background: #e8e8e8;
+  color: #171717;
+}
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.heading h2 {
+  margin: 0;
+  font-size: 24px;
+}
+.heading h2 span {
+  color: #777;
+  font-size: 16px;
+  font-weight: 400;
+}
+.heading button {
+  padding: 12px 16px;
+  border: 1px solid #aaa;
+  border-radius: 5px;
+  background: #eee;
+  color: #777;
+  font: inherit;
+  cursor: not-allowed;
+}
+.controls,
+.rowMain {
+  display: grid;
+  grid-template-columns: minmax(230px, 2fr) minmax(200px, 1.5fr) minmax(75px, 0.45fr) 65px 44px;
+  align-items: center;
+  gap: 12px;
+}
+.controls {
+  padding: 12px;
+  color: #666;
+  font-size: 14px;
+  font-weight: 600;
+}
+.controls button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.rows {
+  display: grid;
+  gap: 8px;
+}
+.row {
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  background: #fff;
+}
+.rowMain {
+  min-height: 80px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+.title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.title img {
+  width: 80px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.title strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 16px;
+}
+.labels {
+  overflow-wrap: anywhere;
+}
+.labels span {
+  color: #777;
+}
+.expand {
+  height: 40px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 24px;
+  cursor: pointer;
+}
+.details {
+  padding: 12px 16px;
+  border-top: 1px solid #ddd;
+  color: #666;
+  font-size: 14px;
+}
+:global([data-theme='dark']) .section {
+  background: #282828;
+  color: #f0f0f0;
+}
+:global([data-theme='dark']) .row {
+  background: #1f1f1f;
+  border-color: #393939;
+}
+:global([data-theme='dark']) .controls,
+:global([data-theme='dark']) .labels span,
+:global([data-theme='dark']) .details {
+  color: #bdbdbd;
+}
+:global([data-theme='dark']) .details {
+  border-color: #393939;
+}
+:global([data-theme='dark']) .heading button {
+  background: #242424;
+  border-color: #555;
+  color: #999;
+}
+@media (max-width: 700px) {
+  .section {
+    margin: 0 18px 60px;
+    padding: 16px;
+  }
+  .controls {
+    grid-template-columns: 1fr auto auto;
+  }
+  .controls > span:nth-child(2),
+  .controls > span:nth-child(3) {
+    display: none;
+  }
+  .rowMain {
+    grid-template-columns: minmax(0, 1fr) 44px;
+    gap: 8px;
+  }
+  .rowMain > .labels,
+  .rowMain > span {
+    grid-column: 1;
+    margin-left: 0;
+  }
+  .rowMain > .expand {
+    grid-column: 2;
+    grid-row: 1 / 4;
+  }
+  .title img {
+    width: 64px;
+  }
+}

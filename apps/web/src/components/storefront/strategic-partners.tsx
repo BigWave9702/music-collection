@@ -64,9 +64,6 @@ export function StrategicPartners() {
         <h2 id="strategic-partners-title">
           {vi ? 'Đối tác & Nghệ sĩ chiến lược' : 'Strategic Partners & Artists'}
         </h2>
-        <p className={styles.note}>
-          {vi ? 'Đối tác và nghệ sĩ minh họa' : 'Partners and artists shown are examples'}
-        </p>
         <div className={styles.marquee} aria-label={vi ? 'Đối tác minh họa' : 'Sample partners'}>
           <div className={styles.track}>
             <PartnerGroup />

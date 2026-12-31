@@ -1,0 +1,231 @@
+.page {
+  --master-surface: #fff;
+  min-height: 70vh;
+  background: var(--master-surface);
+  color: #171717;
+}
+.hero {
+  position: relative;
+  background: #414141;
+  color: #fff;
+  padding: 64px 30px 92px;
+}
+.heroInner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 30px;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+.cover {
+  overflow: hidden;
+  width: clamp(180px, 22vw, 270px);
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 5px;
+  background: #383838;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 12%),
+    0 8px 30px 6px rgb(0 0 0 / 38%);
+}
+.cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.details {
+  min-width: 0;
+  padding-bottom: 8px;
+  color: inherit;
+}
+.kind {
+  font-size: 15px;
+  font-weight: 600;
+}
+.details h1 {
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(42px, 7vw, 88px);
+  font-weight: 800;
+  line-height: 1;
+}
+.details p {
+  margin: 0;
+  color: inherit;
+  font-size: 16px;
+  font-weight: 600;
+}
+.details a {
+  color: inherit;
+  text-decoration: none;
+}
+.details a:hover {
+  text-decoration: underline;
+}
+.details a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+.tracks {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 32px 30px 80px;
+}
+.trackToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.trackToolbar h2 {
+  margin: 0;
+  font-size: 24px;
+}
+.trackHeading {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 16px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #ddd;
+  color: #707070;
+  font-size: 14px;
+}
+.trackList,
+.trackCompact,
+.trackGrid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.track {
+  box-sizing: border-box;
+  min-width: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+.trackList .track,
+.trackCompact .track {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+}
+.trackCompact .track {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+.track:hover {
+  background: #f1f1f1;
+}
+.trackNumber {
+  width: 36px;
+  flex: none;
+  color: #777;
+  font-size: 14px;
+  text-align: center;
+}
+.trackInfo {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+.trackTitle {
+  width: fit-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.trackTitle:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.trackArtist {
+  color: #777;
+  font-size: 14px;
+}
+.trackGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+}
+.trackGrid .track {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: transparent;
+}
+.trackGrid .track:hover {
+  background: #f1f1f1;
+}
+.trackGrid .trackNumber {
+  width: auto;
+  text-align: left;
+}
+.trackCover {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  object-fit: cover;
+}
+:global([data-theme='dark']) .page {
+  --master-surface: #121212;
+  color: #f0f0f0;
+}
+:global([data-theme='dark']) .hero {
+  background: #414141;
+}
+:global([data-theme='dark']) .trackHeading {
+  border-color: #393939;
+  color: #b3b3b3;
+}
+:global([data-theme='dark']) .trackNumber,
+:global([data-theme='dark']) .trackArtist {
+  color: #b3b3b3;
+}
+:global([data-theme='dark']) .track:hover {
+  background: #1f1f1f;
+}
+:global([data-theme='dark']) .trackGrid .track:hover {
+  background: #1f1f1f;
+}
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    transition: none;
+  }
+}
+@media (max-width: 600px) {
+  .hero {
+    padding: 36px 18px 58px;
+  }
+  .heroInner {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .cover {
+    width: min(65vw, 230px);
+    align-self: center;
+  }
+  .details h1 {
+    font-size: clamp(38px, 10vw, 60px);
+  }
+}
+@media (max-width: 600px) {
+  .tracks {
+    padding: 24px 18px 60px;
+  }
+  .trackGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .trackToolbar h2 {
+    font-size: 20px;
+  }
+}

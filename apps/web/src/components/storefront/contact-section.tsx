@@ -15,11 +15,6 @@ export function ContactSection() {
         <div className={styles.heading}>
           <span>MCOLLECTION</span>
           <h2 id="contact-title">{vi ? 'Liên hệ ngay với chúng tôi' : 'Get in touch with us'}</h2>
-          <p>
-            {vi
-              ? 'Để lại lời nhắn tại biểu mẫu hoặc gửi email trực tiếp. Chúng tôi luôn sẵn lòng lắng nghe và phản hồi bạn.'
-              : 'Leave a message using the form or email us directly. We are always happy to listen and respond.'}
-          </p>
         </div>
         <form className={styles.form} onSubmit={(event) => event.preventDefault()}>
           <ThemeWave tone="form" />
